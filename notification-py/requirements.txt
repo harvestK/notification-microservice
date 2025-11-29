@@ -1,0 +1,6 @@
+fastapi
+uvicorn[standard]
+pydantic
+aio-pika
+SQLAlchemy
+psycopg2-binary
