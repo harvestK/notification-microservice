@@ -122,6 +122,7 @@ class NotificationService:
             'ACCOUNT_CREATED': (NotificationChannel.EMAIL, NotificationPriority.MEDIUM),
             'PAYMENT_SUCCESS': (NotificationChannel.BOTH, NotificationPriority.HIGH),
             'PASSWORD_RESET': (NotificationChannel.BOTH, NotificationPriority.HIGH),
+            'DOSSIER_APPROUVE': (NotificationChannel.EMAIL, NotificationPriority.MEDIUM),
             
             # F26.2 - Notifications à la demande
             'MANUAL_NOTIFICATION': (NotificationChannel.EMAIL, NotificationPriority.LOW),
@@ -137,6 +138,28 @@ class NotificationService:
             'DOSSIER_REJETE': (NotificationChannel.BOTH, NotificationPriority.CRITICAL),
             'SYSTEM_ALERT': (NotificationChannel.BOTH, NotificationPriority.CRITICAL),
             'SECURITY_INCIDENT': (NotificationChannel.BOTH, NotificationPriority.CRITICAL),
+            'PAYMENT_FAILED': (NotificationChannel.EMAIL, NotificationPriority.HIGH),
+            'ACCOUNT_SUSPENDED': (NotificationChannel.EMAIL, NotificationPriority.HIGH),
+            
+            # Transport events
+            'TRANSPORT_CREATED': (NotificationChannel.EMAIL, NotificationPriority.MEDIUM),
+            'TRANSPORT_UPDATED': (NotificationChannel.EMAIL, NotificationPriority.MEDIUM),
+            'TRANSPORT_VALIDATED': (NotificationChannel.EMAIL, NotificationPriority.MEDIUM),
+            
+            # Assurance events
+            'ASSURANCE_CREATED': (NotificationChannel.EMAIL, NotificationPriority.MEDIUM),
+            'ASSURANCE_APPROVED': (NotificationChannel.EMAIL, NotificationPriority.MEDIUM),
+            'ASSURANCE_EXPIRED': (NotificationChannel.EMAIL, NotificationPriority.HIGH),
+            
+            # Facturation events
+            'INVOICE_CREATED': (NotificationChannel.EMAIL, NotificationPriority.MEDIUM),
+            'REFUND_PROCESSED': (NotificationChannel.EMAIL, NotificationPriority.MEDIUM),
+            
+            # Signatory notifications (high priority)
+            'SIGNATORY_ACTION_REQUIRED': (NotificationChannel.BOTH, NotificationPriority.HIGH),
+            
+            # Account management
+            'ACCOUNT_REACTIVATED': (NotificationChannel.EMAIL, NotificationPriority.MEDIUM),
         }
         
         return event_mappings.get(event, (NotificationChannel.EMAIL, NotificationPriority.MEDIUM))
@@ -179,6 +202,7 @@ class NotificationService:
             'PAYMENT_SUCCESS': 'PAYMENT_SUCCESS',
             'PASSWORD_RESET': 'PASSWORD_RESET',
             'DOSSIER_REJETE': 'DOSSIER_REJETE',
+            'DOSSIER_APPROUVE': 'DOSSIER_APPROUVE',
             'ASSISTANCE_REQUEST': 'ASSISTANCE_REQUEST',
             'ASSISTANCE_RESPONSE': 'ASSISTANCE_RESPONSE',
             'INTERACTIVE_MESSAGE': 'INTERACTIVE_MESSAGE',
@@ -188,7 +212,19 @@ class NotificationService:
             'ACCOUNT_CREATED_SMS': 'ACCOUNT_CREATED_SMS',
             'PAYMENT_SUCCESS_SMS': 'PAYMENT_SUCCESS_SMS',
             'PASSWORD_RESET_SMS': 'PASSWORD_RESET_SMS',
-            'ASSISTANCE_SMS': 'ASSISTANCE_SMS'
+            'ASSISTANCE_SMS': 'ASSISTANCE_SMS',
+            'TRANSPORT_CREATED': 'TRANSPORT_CREATED',
+            'TRANSPORT_UPDATED': 'TRANSPORT_UPDATED',
+            'TRANSPORT_VALIDATED': 'TRANSPORT_VALIDATED',
+            'ASSURANCE_CREATED': 'ASSURANCE_CREATED',
+            'ASSURANCE_APPROVED': 'ASSURANCE_APPROVED',
+            'ASSURANCE_EXPIRED': 'ASSURANCE_EXPIRED',
+            'INVOICE_CREATED': 'INVOICE_CREATED',
+            'PAYMENT_FAILED': 'PAYMENT_FAILED',
+            'REFUND_PROCESSED': 'REFUND_PROCESSED',
+            'ACCOUNT_SUSPENDED': 'ACCOUNT_SUSPENDED',
+            'ACCOUNT_REACTIVATED': 'ACCOUNT_REACTIVATED',
+            'SIGNATORY_ACTION_REQUIRED': 'SIGNATORY_ACTION_REQUIRED'
         }
         return event_to_code.get(event, 'ACCOUNT_CREATED')
     
