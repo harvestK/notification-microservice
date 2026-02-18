@@ -4,3 +4,4 @@ pydantic
 aio-pika
 SQLAlchemy
 psycopg2-binary
+python-dotenv

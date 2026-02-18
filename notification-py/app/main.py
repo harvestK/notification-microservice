@@ -1,38 +1,61 @@
 import asyncio
-from fastapi import FastAPI
+from fastapi import FastAPI, Depends
 from pydantic import BaseModel
-import json
-import aio_pika
 import os
+import logging
 
-RABBIT_URL = os.getenv("RABBIT_URL", "amqp://guest:guest@rabbitmq:5672/")
+from .database import check_db_connection
+from .config.settings import get_settings
 
-app = FastAPI()
+# Configure logging
+settings = get_settings()
+logging.basicConfig(
+    level=getattr(logging, settings.log_level),
+    format=settings.log_format
+)
+logger = logging.getLogger(__name__)
 
-class Payload(BaseModel):
-    user_id: int
-    email: str
+app = FastAPI(
+    title=settings.app_name,
+    version=settings.app_version,
+    debug=settings.debug
+)
 
-class NotifyRequest(BaseModel):
-    event: str
-    payload: Payload
+class HealthResponse(BaseModel):
+    status: str
+    service: str
+    version: str
+    database: str
+    rabbitmq: str
 
-@app.post("/notify")
-async def notify(request: NotifyRequest):
-    connection = await aio_pika.connect_robust(RABBIT_URL)
-    channel = await connection.channel()
-    queue = await channel.declare_queue("notifications", durable=True)
-
-    message = {
-        "event": request.event,
-        "payload": request.payload.dict()
+@app.get("/health", response_model=HealthResponse)
+async def health_check():
+    """Health check endpoint"""
+    # Check database connection
+    db_status = "healthy" if check_db_connection() else "unhealthy"
+    
+    # TODO: Add RabbitMQ health check
+    rabbitmq_status = "healthy"  # Will be implemented later
+    
+    return {
+        "status": "healthy" if db_status == "healthy" and rabbitmq_status == "healthy" else "unhealthy",
+        "service": settings.app_name,
+        "version": settings.app_version,
+        "database": db_status,
+        "rabbitmq": rabbitmq_status
     }
 
-    await channel.default_exchange.publish(
-        aio_pika.Message(body=json.dumps(message).encode()),
-        routing_key="notifications"
-    )
+@app.get("/")
+async def root():
+    """Root endpoint"""
+    return {"message": f"{settings.app_name} - Worker Mode", "version": settings.app_version}
 
-    await connection.close()
-
-    return {"status": "Message sent"}
+@app.get("/metrics")
+async def metrics():
+    """Basic metrics endpoint"""
+    return {
+        "service": settings.app_name,
+        "mode": "worker",
+        "version": settings.app_version,
+        "status": "running"
+    }
