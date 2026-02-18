@@ -1,0 +1,1 @@
+GUOT: ATTENTION! Dossier {{ dossier_reference }} rejeté. Motif: {{ motif_rejet|truncate(50) }}. Corrigez: https://seg.guot.cg

@@ -163,7 +163,12 @@ class NotificationService:
             'ASSISTANCE_RESPONSE': 'ASSISTANCE_RESPONSE',
             'INTERACTIVE_MESSAGE': 'INTERACTIVE_MESSAGE',
             'SYSTEM_ALERT': 'SYSTEM_ALERT',
-            'SECURITY_INCIDENT': 'SECURITY_INCIDENT'
+            'SECURITY_INCIDENT': 'SECURITY_INCIDENT',
+            'ALERT_DOSSIER': 'ALERT_DOSSIER',
+            'ACCOUNT_CREATED_SMS': 'ACCOUNT_CREATED_SMS',
+            'PAYMENT_SUCCESS_SMS': 'PAYMENT_SUCCESS_SMS',
+            'PASSWORD_RESET_SMS': 'PASSWORD_RESET_SMS',
+            'ASSISTANCE_SMS': 'ASSISTANCE_SMS'
         }
         return event_to_code.get(event, 'ACCOUNT_CREATED')
     

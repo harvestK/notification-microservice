@@ -8,6 +8,10 @@ from aio_pika.abc import AbstractRobustConnection
 from aio_pika.pool import Pool
 
 from .config.settings import get_settings
+from .database import get_db_session
+from .repositories.notification_repository import NotificationRepository
+from .repositories.message_repository import MessageRepository
+from .services.notification_service import NotificationService
 
 logger = logging.getLogger(__name__)
 
@@ -16,9 +20,11 @@ class NotificationWorker:
         self.settings = get_settings()
         self.connection_pool: Pool[AbstractRobustConnection] = None
         self.queue_name = self.settings.rabbit_queue_name
+        self.notification_service = None
         
     async def initialize(self):
-        """Initialize connection pool to RabbitMQ"""
+        """Initialize connection pool to RabbitMQ and notification service"""
+        # Initialize RabbitMQ connection pool
         self.connection_pool = aio_pika.pool_robust(
             self.settings.rabbit_url,
             max_connections=self.settings.rabbit_connection_pool_size,
@@ -26,8 +32,18 @@ class NotificationWorker:
         )
         logger.info("RabbitMQ connection pool initialized")
         
+        # Initialize notification service with repositories
+        db_session = get_db_session()
+        notification_repo = NotificationRepository(db_session)
+        message_repo = MessageRepository(db_session)
+        
+        self.notification_service = NotificationService()
+        self.notification_service.set_repositories(notification_repo, message_repo)
+        
+        logger.info("Notification service initialized with repositories")
+        
     async def process_message(self, message: Dict[str, Any]) -> bool:
-        """Process a single notification message"""
+        """Process a single notification message using NotificationService"""
         try:
             event = message.get("event")
             payload = message.get("payload")
@@ -38,10 +54,19 @@ class NotificationWorker:
                 
             logger.info(f"Processing notification event: {event} for user: {payload.get('user_id')}")
             
-            # TODO: Implement actual notification logic
-            # This will be implemented in Story 2.2
-            logger.info(f"Notification processed successfully for event: {event}")
-            return True
+            # Use NotificationService to process the message
+            if not self.notification_service:
+                logger.error("NotificationService not initialized")
+                return False
+                
+            success = await self.notification_service.process_notification(message)
+            
+            if success:
+                logger.info(f"Notification processed successfully for event: {event}")
+            else:
+                logger.error(f"Failed to process notification for event: {event}")
+                
+            return success
             
         except Exception as e:
             logger.error(f"Error processing message {message}: {str(e)}")
