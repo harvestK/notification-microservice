@@ -1,6 +1,7 @@
 import logging
 from typing import Dict, Any, Optional
 from enum import Enum
+import time
 
 from ..config.settings import get_settings
 from ..models.notification import Notification, NotificationStatus
@@ -8,6 +9,7 @@ from ..repositories.notification_repository import NotificationRepository
 from ..repositories.message_repository import MessageRepository
 from .email_service import EmailService
 from .sms_service import SMSService
+from ..utils.logging_config import NotificationLogger, DeliveryLogger, PerformanceLogger
 
 logger = logging.getLogger(__name__)
 
@@ -34,6 +36,11 @@ class NotificationService:
         self.email_service = EmailService()
         self.sms_service = SMSService()
         
+        # Initialize CDC loggers
+        self.notification_logger = NotificationLogger()
+        self.delivery_logger = DeliveryLogger()
+        self.performance_logger = PerformanceLogger()
+        
     def set_repositories(self, notification_repo: NotificationRepository, message_repo: MessageRepository):
         """Inject repositories"""
         self.notification_repo = notification_repo
@@ -51,9 +58,12 @@ class NotificationService:
         Returns:
             bool: True if processed successfully
         """
+        start_time = time.time()
+        
         try:
             event = message_data.get("event")
             payload = message_data.get("payload")
+            user_id = payload.get("user_id") if payload else None
             
             if not event or not payload:
                 logger.error(f"Invalid message format: {message_data}")
@@ -62,7 +72,11 @@ class NotificationService:
             # Create notification record
             notification = await self._create_notification_record(event, payload)
             if not notification:
+                logger.error(f"Failed to create notification record for event: {event}")
                 return False
+            
+            # Log processing start (CDC requirement)
+            self.notification_logger.log_processing_start(event, user_id, notification.id)
             
             # Determine channel and priority based on event type
             channel, priority = self._determine_channel_and_priority(event)
@@ -74,18 +88,24 @@ class NotificationService:
                 priority=priority
             )
             
-            # Update notification status
+            # Update notification status and log result
             if success:
                 await self.notification_repo.update_status(
                     notification.id, 
                     NotificationStatus.SENT
                 )
+                self.notification_logger.log_processing_success(event, user_id, notification.id, channel.value)
             else:
                 await self.notification_repo.update_status(
                     notification.id,
                     NotificationStatus.FAILED,
                     "Failed to send notification"
                 )
+                self.notification_logger.log_processing_failure(event, user_id, notification.id, "Send failed")
+            
+            # Log performance metrics
+            processing_time = time.time() - start_time
+            self.performance_logger.log_processing_time(event, processing_time, notification.id)
             
             return success
             
@@ -191,27 +211,57 @@ class NotificationService:
             
             if channel in [NotificationChannel.EMAIL, NotificationChannel.BOTH]:
                 # Send email
-                email_success = await self.email_service.send_notification_email(
-                    to_email=notification.email,
-                    user_id=notification.user_id,
-                    event_type=notification.event_type,
-                    template_vars=template_vars
-                )
-                success = success and email_success
-            
-            if channel in [NotificationChannel.SMS, NotificationChannel.BOTH]:
-                # Send SMS if phone number is available
-                # Note: In a real implementation, you'd get phone from user profile
-                # For now, we'll skip SMS if no phone is available
-                phone = await self._get_user_phone(notification.user_id)
-                if phone:
-                    sms_success = await self.sms_service.send_notification_sms(
-                        to_phone=phone,
+                try:
+                    email_success = await self.email_service.send_notification_email(
+                        to_email=notification.email,
                         user_id=notification.user_id,
                         event_type=notification.event_type,
                         template_vars=template_vars
                     )
-                    success = success and sms_success
+                    self.delivery_logger.log_email_send(
+                        notification.email,
+                        notification.event_type,
+                        notification.id,
+                        email_success
+                    )
+                    success = success and email_success
+                except Exception as e:
+                    self.delivery_logger.log_email_send(
+                        notification.email,
+                        notification.event_type,
+                        notification.id,
+                        False,
+                        str(e)
+                    )
+                    success = False
+            
+            if channel in [NotificationChannel.SMS, NotificationChannel.BOTH]:
+                # Send SMS if phone number is available
+                phone = await self._get_user_phone(notification.user_id)
+                if phone:
+                    try:
+                        sms_success = await self.sms_service.send_notification_sms(
+                            to_phone=phone,
+                            user_id=notification.user_id,
+                            event_type=notification.event_type,
+                            template_vars=template_vars
+                        )
+                        self.delivery_logger.log_sms_send(
+                            phone,
+                            notification.event_type,
+                            notification.id,
+                            sms_success
+                        )
+                        success = success and sms_success
+                    except Exception as e:
+                        self.delivery_logger.log_sms_send(
+                            phone,
+                            notification.event_type,
+                            notification.id,
+                            False,
+                            str(e)
+                        )
+                        success = False
                 else:
                     logger.info(f"No phone number for user {notification.user_id}, skipping SMS")
             
