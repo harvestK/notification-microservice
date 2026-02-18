@@ -79,6 +79,17 @@ class Settings(BaseSettings):
                     raise ValueError(f"If {field.name} is set, {other_field} must also be set")
         return v
     
+    @validator("sms_gateway_url", "sms_gateway_api_key")
+    def validate_sms_config(cls, v, values, field):
+        """Validate SMS Gateway configuration"""
+        sms_fields = ["sms_gateway_url", "sms_gateway_api_key"]
+        if field.name in sms_fields and v is not None:
+            # If one SMS field is set, all should be set
+            for other_field in sms_fields:
+                if other_field != field.name and values.get(other_field) is None:
+                    raise ValueError(f"If {field.name} is set, {other_field} must also be set")
+        return v
+    
     class Config:
         env_file = ".env"
         env_file_encoding = "utf-8"
