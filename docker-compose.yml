@@ -1,0 +1,46 @@
+version: "3.8"
+
+services:
+
+  db:
+    image: postgres:15
+    container_name: notify-db
+    environment:
+      POSTGRES_DB: notifydb
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    networks:
+      - notify-net
+
+  rabbitmq:
+    image: rabbitmq:3-management
+    container_name: notify-rabbit
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    networks:
+      - notify-net
+
+  notification:
+    build: ./notification-py
+    container_name: notification-py
+    environment:
+      DATABASE_URL: postgresql+psycopg2://postgres:postgres@db:5432/notifydb
+      RABBIT_URL: amqp://guest:guest@rabbitmq/
+    depends_on:
+      - db
+      - rabbitmq
+    ports:
+      - "8000:8000"
+    networks:
+      - notify-net
+
+volumes:
+  pgdata:
+
+networks:
+  notify-net:
