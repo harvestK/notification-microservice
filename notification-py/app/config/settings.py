@@ -30,6 +30,10 @@ class Settings(BaseSettings):
     smtp_use_tls: bool = True
     email_from: Optional[str] = None
     
+    # SMS Gateway
+    sms_gateway_url: Optional[str] = None
+    sms_gateway_api_key: Optional[str] = None
+    
     # Logging
     log_level: str = "INFO"
     log_format: str = "%(asctime)s - %(name)s - %(levelname)s - %(message)s"

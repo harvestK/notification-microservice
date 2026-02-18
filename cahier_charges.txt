@@ -1,0 +1,3491 @@
+**CAHIER DE CHARGES TECHNIQUE DE LA REFONTE DU SYSTEME ELECTRONIQUE
+GUOT**
+
+**CONTRÔLES**
+
+**[HISTORIQUE DES REVISIONS]{.underline}**
+
+  ------------------------------------------------------------------------------------------
+  **N° Référence**       **Version**    **Date**      **Pages     **Motif**  **Rédacteur**
+                                                    modifiées**              
+  --------------------- ------------- ------------ ------------- ----------- ---------------
+  003/GUOT/DSI/CDC/24         1        16/08/2025                 Création   Yves NDINGA
+
+  ------------------------------------------------------------------------------------------
+
+**[DOCUMENTS DE REFERENCES]{.underline}**
+
+  -----------------------------------------------------------------------
+  **Référence**         **Intitulé**                      **Date
+                                                          d'émission**
+  --------------------- --------------------------------- ---------------
+  003/GUOT/DSI/CDC/24   Norme ISO 27001 :2022             03/04/2023
+
+  -----------------------------------------------------------------------
+
+**[APPROBATION]{.underline}**
+
++------------+-----------------+-----------------+----------+---------------+
+|            | **Prénom &      | **Fonction**    | **Date** | **Signature** |
+|            | Nom**           |                 |          |               |
++:==========:+=================+=================+==========+===============+
+| **Préparé  | **Yves NDINGA** | **Directeur des |          |               |
+| par**      |                 | Systèmes        |          |               |
+|            |                 | d'Information** |          |               |
++------------+-----------------+-----------------+----------+---------------+
+| **Vérifié  | **Vanel NGOYO   | **DDCE**        |          |               |
+| par**      | ADOUMA**        |                 |          |               |
+|            +-----------------+-----------------+----------+---------------+
+|            | **Arthur        |                 |          |               |
+|            | Chabrel         |                 |          |               |
+|            | NYONGO**        |                 |          |               |
+|            +-----------------+-----------------+----------+---------------+
+|            | **Ashley Dady   |                 |          |               |
+|            | EPEAH BACKA**   |                 |          |               |
+|            +-----------------+-----------------+----------+---------------+
+|            | **Aimée         | **CSAGDDI**     |          |               |
+|            | Marnelle        |                 |          |               |
+|            | M'BENGUET**     |                 |          |               |
+|            +-----------------+-----------------+----------+---------------+
+|            | **Claude Juste  | **CSMS**        |          |               |
+|            | GOMA MALEKAT**  |                 |          |               |
+|            +-----------------+-----------------+----------+---------------+
+|            | **Scholz Chaida | **CSSRFAI**     |          |               |
+|            | ONGALI YOKA**   |                 |          |               |
+|            +-----------------+-----------------+----------+---------------+
+|            | **Armel         | **CSEO**        |          |               |
+|            | BONDAMBA        |                 |          |               |
+|            | ELENGA**        |                 |          |               |
+|            +-----------------+-----------------+----------+---------------+
+|            | **Jallain       | **CSEP**        |          |               |
+|            | Herissé         |                 |          |               |
+|            | BABIKANA**      |                 |          |               |
+|            +-----------------+-----------------+----------+---------------+
+|            | **Fabrice NGOYI | **Collaborateur |          |               |
+|            | MENGUE**        | SAGDDI**        |          |               |
+|            +-----------------+-----------------+----------+---------------+
+|            | **Tracy De      | **Collaborateur |          |               |
+|            | Fiacre          | SAGDDI**        |          |               |
+|            | OFOULOU**       |                 |          |               |
+|            +-----------------+-----------------+----------+---------------+
+|            | **Marvin        | **Collaborateur |          |               |
+|            | KIMPALOU        | SAGDDI**        |          |               |
+|            | PENSE**         |                 |          |               |
+|            +-----------------+-----------------+----------+---------------+
+|            | **Marvyn Mell   | **Collaborateur |          |               |
+|            | OBOUNGA**       | SSRFAI**        |          |               |
+|            +-----------------+-----------------+----------+---------------+
+|            | **Harvest       | **Collaborateur |          |               |
+|            | Spring LUBANGI  | SSRFAI**        |          |               |
+|            | KIBONGE**       |                 |          |               |
++------------+-----------------+-----------------+----------+---------------+
+| **Approuvé | **Eugène Rufin  | **Directeur     |          |               |
+| par**      | BOUYA**         | Général**       |          |               |
++------------+-----------------+-----------------+----------+---------------+
+
+**[DIFFUSION]{.underline}**
+
+  ----------------------------------------------------------------------------------------------------------
+  **Liste des       **Moyen de       **Annule**   **Limitées    **Limitée aux  **Date           **Date
+  destinataires**   diffusion**                   aux           Directions**   application**    limite de
+                                                  Fonctions**                                   validité**
+  ----------------- ---------------- ------------ ------------- -------------- ---------------- ------------
+  **Directeurs**    **Voie                                                     **01/03/2023**   
+                    électronique**                                                              
+
+  ----------------------------------------------------------------------------------------------------------
+
+#  {#section .TOC-Heading}
+
+# Table des matières {#table-des-matières .TOC-Heading}
+
+[1. Termes et définitions
+[9](#termes-et-définitions)](#termes-et-définitions)
+
+[1.1 Rappel des exigences fonctionnelles du CDCF
+[11](#rappel-des-exigences-fonctionnelles-du-cdcf)](#rappel-des-exigences-fonctionnelles-du-cdcf)
+
+[1.2 Contexte et périmètre
+[14](#contexte-et-périmètre)](#contexte-et-périmètre)
+
+[1.3 Objectif [15](#objectif)](#objectif)
+
+[1.4 Références et documents joints
+[15](#références-et-documents-joints)](#références-et-documents-joints)
+
+[2. Alignement fonctionnel et technique
+[16](#alignement-fonctionnel-et-technique)](#alignement-fonctionnel-et-technique)
+
+[2.1 Mapping fonctionnel et technique
+[16](#mapping-fonctionnel-et-technique)](#mapping-fonctionnel-et-technique)
+
+[2.2 Architecture technique cible basée sur les microservices
+[20](#architecture-technique-cible-basée-sur-les-microservices)](#architecture-technique-cible-basée-sur-les-microservices)
+
+[2.3 Principes directeurs et contraintes techniques
+[21](#principes-directeurs-et-contraintes-techniques)](#principes-directeurs-et-contraintes-techniques)
+
+[3. Spécifications techniques détaillées
+[23](#spécifications-techniques-détaillées)](#spécifications-techniques-détaillées)
+
+[3.1. Microservice enrôlement
+[23](#microservice-enrôlement)](#microservice-enrôlement)
+
+[3.2. Microservice dossier
+[24](#microservice-dossier)](#microservice-dossier)
+
+[3.2.1. Acteurs Concernés [25](#acteurs-concernés)](#acteurs-concernés)
+
+[3.2.2. Objectifs [25](#objectifs)](#objectifs)
+
+[3.2.3. Fonctions Clés [25](#fonctions-clés)](#fonctions-clés)
+
+[3.2.4. Technologies utilisées
+[26](#technologies-utilisées)](#technologies-utilisées)
+
+[3.3. Microservice TransportService
+[26](#microservice-transportservice)](#microservice-transportservice)
+
+[3.3.1. Acteurs concernés
+[26](#acteurs-concernés-1)](#acteurs-concernés-1)
+
+[3.3.2. Responsabilités [27](#responsabilités)](#responsabilités)
+
+[3.3.3. Objectifs [27](#objectifs-1)](#objectifs-1)
+
+[3.3.4. Fonctions Clés [27](#fonctions-clés-1)](#fonctions-clés-1)
+
+[3.3.5. Technologies utilisées
+[28](#technologies-utilisées-1)](#technologies-utilisées-1)
+
+[3.4. Microservice Assurance
+[28](#microservice-assurance)](#microservice-assurance)
+
+[3.4.1. Acteurs concernés
+[28](#acteurs-concernés-2)](#acteurs-concernés-2)
+
+[3.4.2. Responsabilités [28](#responsabilités-1)](#responsabilités-1)
+
+[3.4.3. Objectifs [28](#objectifs-2)](#objectifs-2)
+
+[3.4.3. Fonctions clés [29](#fonctions-clés-2)](#fonctions-clés-2)
+
+[3.4.4. Technologies utilisées
+[29](#technologies-utilisées-2)](#technologies-utilisées-2)
+
+[3.5. Microservice Certificat d'origine
+[29](#microservice-certificat-dorigine)](#microservice-certificat-dorigine)
+
+[3.5.1. Acteurs concernés
+[30](#acteurs-concernés-3)](#acteurs-concernés-3)
+
+[3.5.2. Responsables [30](#responsables)](#responsables)
+
+[3.5.3. Objectif [30](#objectif-1)](#objectif-1)
+
+[3.5.4. Fonctions Clées [30](#fonctions-clées)](#fonctions-clées)
+
+[3.5.5. Technologies utilisées
+[30](#technologies-utilisées-3)](#technologies-utilisées-3)
+
+[3.6. Microservice Paiement
+[31](#microservice-paiement)](#microservice-paiement)
+
+[3.6.1. Acteurs concernés
+[31](#acteurs-concernés-4)](#acteurs-concernés-4)
+
+[3.6.2. Responsabilités [32](#responsabilités-2)](#responsabilités-2)
+
+[3.6.3. Objectifs [32](#objectifs-3)](#objectifs-3)
+
+[3.6.4. Fonctions clés [32](#fonctions-clés-3)](#fonctions-clés-3)
+
+[3.6.5. Architecture et technologies
+[33](#architecture-et-technologies)](#architecture-et-technologies)
+
+[3.7. Microservice Notifications
+[33](#microservice-notifications)](#microservice-notifications)
+
+[**3.7.1.** Acteurs concernés
+[33](#acteurs-concernés-5)](#acteurs-concernés-5)
+
+[3.7.2. Objectifs : [33](#objectifs-4)](#objectifs-4)
+
+[3.7.3. Fonctions clés [34](#fonctions-clés-4)](#fonctions-clés-4)
+
+[3.7.4. Technologies utilisées
+[34](#technologies-utilisées-4)](#technologies-utilisées-4)
+
+[3.8. Microservice Facturation
+[34](#microservice-facturation)](#microservice-facturation)
+
+[3.8.1. Acteurs concernés
+[34](#acteurs-concernés-6)](#acteurs-concernés-6)
+
+[3.8.2. Objectifs [35](#objectifs-5)](#objectifs-5)
+
+[3.8.3. Fonctions clés [35](#fonctions-clés-5)](#fonctions-clés-5)
+
+[3.8.4. Technologies utilisées
+[35](#technologies-utilisées-5)](#technologies-utilisées-5)
+
+[3.9. Microservice Authentification
+[36](#microservice-authentification)](#microservice-authentification)
+
+[3.9.1. Objectifs [36](#objectifs-6)](#objectifs-6)
+
+[3.9.2. Composants et Rôles
+[36](#composants-et-rôles)](#composants-et-rôles)
+
+[3.9.3. Technologies utilisées
+[37](#technologies-utilisées-6)](#technologies-utilisées-6)
+
+[3.10. Microservice référentiels
+[37](#microservice-référentiels)](#microservice-référentiels)
+
+[3.11. Microservice Gestion de Stock
+[43](#microservice-gestion-de-stock)](#microservice-gestion-de-stock)
+
+[3.11.1. Objectifs [43](#objectifs-7)](#objectifs-7)
+
+[3.11.2. Fonctions clés [44](#fonctions-clés-6)](#fonctions-clés-6)
+
+[3.11.3. Technologies utilisées
+[44](#technologies-utilisées-7)](#technologies-utilisées-7)
+
+[3.12. Fonction de CRM [45](#fonction-de-crm)](#fonction-de-crm)
+
+[3.12.1. Acteurs [45](#acteurs)](#acteurs)
+
+[3.12.2. Responsabilités [45](#responsabilités-3)](#responsabilités-3)
+
+[3.12.3. Objectifs [45](#objectifs-8)](#objectifs-8)
+
+[3.12.4. Fonctions clés [45](#fonctions-clés-7)](#fonctions-clés-7)
+
+[3.12.5. Technologies utilisées
+[46](#technologies-utilisées-8)](#technologies-utilisées-8)
+
+[3.13. Client (frontend) : [46](#client-frontend)](#client-frontend)
+
+[4. Infrastructure et Déploiement
+[47](#infrastructure-et-déploiement)](#infrastructure-et-déploiement)
+
+[4.1 Configuration d\'Infrastructure et Outillage
+[47](#configuration-dinfrastructure-et-outillage)](#configuration-dinfrastructure-et-outillage)
+
+[4.2. Infrastructure Matérielle, Logicielle et Gestion des Licences
+[47](#infrastructure-matérielle-logicielle-et-gestion-des-licences)](#infrastructure-matérielle-logicielle-et-gestion-des-licences)
+
+[4.2.1. Serveurs et matériels
+[47](#serveurs-et-matériels)](#serveurs-et-matériels)
+
+[4.2.2. Réseau et Connectivité
+[48](#réseau-et-connectivité)](#réseau-et-connectivité)
+
+[4.2.3. Logiciels et Licences
+[48](#logiciels-et-licences)](#logiciels-et-licences)
+
+[**4.2.4. Maintenance et supports**
+[48](#maintenance-et-supports)](#maintenance-et-supports)
+
+[4.3 **Stratégie des Environnements de Déploiement**
+[48](#stratégie-des-environnements-de-déploiement)](#stratégie-des-environnements-de-déploiement)
+
+[5. Plan de migration des Données
+[50](#plan-de-migration-des-données)](#plan-de-migration-des-données)
+
+[5.1 Stratégie de Migration des Données
+[50](#stratégie-de-migration-des-données)](#stratégie-de-migration-des-données)
+
+[5.2 Périmètre de Migration
+[51](#périmètre-de-migration)](#périmètre-de-migration)
+
+[5.3 Processus Technique de Migration
+[51](#processus-technique-de-migration)](#processus-technique-de-migration)
+
+[5.5 Évolutivité et modularité
+[52](#évolutivité-et-modularité)](#évolutivité-et-modularité)
+
+[6. Stratégies de tests et critères d\'acceptation
+[53](#stratégies-de-tests-et-critères-dacceptation)](#stratégies-de-tests-et-critères-dacceptation)
+
+[6.1 Stratégies de Tests
+[53](#stratégies-de-tests)](#stratégies-de-tests)
+
+[6.2 Critères d'acceptation
+[54](#critères-dacceptation)](#critères-dacceptation)
+
+[6.3 Automatisation et CI/CD
+[54](#automatisation-et-cicd)](#automatisation-et-cicd)
+
+[7. Planification technique et phasage
+[55](#planification-technique-et-phasage)](#planification-technique-et-phasage)
+
+[7.1 Phasage et jalons techniques
+[55](#phasage-et-jalons-techniques)](#phasage-et-jalons-techniques)
+
+[7.2 Répartition détaillée des lots fonctionnels
+[57](#répartition-détaillée-des-lots-fonctionnels)](#répartition-détaillée-des-lots-fonctionnels)
+
+[7.3 Approche méthodologique (Agile Scrum)
+[59](#approche-méthodologique-agile-scrum)](#approche-méthodologique-agile-scrum)
+
+[7.3.1 Phasage méthodologique du projet
+[59](#phasage-méthodologique-du-projet)](#phasage-méthodologique-du-projet)
+
+[7.4 Estimation des charges et ressources
+[61](#estimation-des-charges-et-ressources)](#estimation-des-charges-et-ressources)
+
+[8. Risques techniques et plans de contingence
+[62](#risques-techniques-et-plans-de-contingence)](#risques-techniques-et-plans-de-contingence)
+
+[8.1 Identification des risques
+[62](#identification-des-risques)](#identification-des-risques)
+
+[8.2 Plans d'atténuation et de remédiation
+[64](#plans-datténuation-et-de-remédiation)](#plans-datténuation-et-de-remédiation)
+
+[9. Budget technique [66](#budget-technique)](#budget-technique)
+
+[10. Gouvernance du projet
+[69](#gouvernance-du-projet)](#gouvernance-du-projet)
+
+[10.2 Gouvernance et organisation
+[69](#gouvernance-et-organisation)](#gouvernance-et-organisation)
+
+[10.4 Management des Risques et Qualité
+[70](#management-des-risques-et-qualité)](#management-des-risques-et-qualité)
+
+[10.5 Matrice RACI [71](#matrice-raci)](#matrice-raci)
+
+[10.6 Reporting, Transparence et Communication
+[72](#reporting-transparence-et-communication)](#reporting-transparence-et-communication)
+
+[10.6.1. Tableaux de bord de pilotage (quasi temps réel)
+[72](#tableaux-de-bord-de-pilotage-quasi-temps-réel)](#tableaux-de-bord-de-pilotage-quasi-temps-réel)
+
+[10.6.2. Reporting périodique
+[73](#reporting-périodique)](#reporting-périodique)
+
+[10.6.3. Centralisation de la connaissance (traçabilité et pérennité)
+[73](#centralisation-de-la-connaissance-traçabilité-et-pérennité)](#centralisation-de-la-connaissance-traçabilité-et-pérennité)
+
+[10.6.4. Exigences de mise en œuvre du dispositif
+[74](#exigences-de-mise-en-œuvre-du-dispositif)](#exigences-de-mise-en-œuvre-du-dispositif)
+
+[11. Références normatives et documentation API
+[74](#références-normatives-et-documentation-api)](#références-normatives-et-documentation-api)
+
+[11.1. Normes et Référentiels Techniques
+[74](#normes-et-référentiels-techniques)](#normes-et-référentiels-techniques)
+
+[11.2. Spécifications des APIs
+[75](#spécifications-des-apis)](#spécifications-des-apis)
+
+[11.3. Conventions et Standards Internes
+[76](#conventions-et-standards-internes)](#conventions-et-standards-internes)
+
+# 1. Termes et définitions
+
+- **SEG** : Système Électronique du GUOT, plateforme numérique
+  centralisant la gestion des opérations transfrontalières.
+
+- **CDCF / CDCT** : Cahier des Charges Fonctionnel / Cahier des Charges
+  Technique.
+
+- **DI / DE / TI / TE** : Déclaration d'Importation / Déclaration
+  d'Exportation / Transport à l'Importation / Transport à l'Exportation.
+
+- **ASI** : Régime spécial (Assujettissements Spéciaux / équivalent).
+
+- **PSP** : Prestataire de Services de Paiement (banques, mobile money,
+  etc.).
+
+- **USSD** : Unstructured Supplementary Service Data, protocole de
+  communication mobile.
+
+- **PKI / mTLS** : Public Key Infrastructure / mutual TLS
+  (authentification mutuelle par certificats).
+
+- **JWT / RBAC** : JSON Web Token / Role-Based Access Control (contrôle
+  d'accès basé sur les rôles).
+
+- **ETL** : Extraction -- Transformation -- Chargement (processus de
+  migration de données).
+
+- **Backlog** : Liste centralisée, priorisée et évolutive de tous les
+  éléments à développer, corriger ou améliorer dans le cadre du projet
+  (fonctionnalités, anomalies, tâches techniques, dettes techniques).
+
+- **DLQ** : Dead-Letter Queue, file d'attente des messages non traités.
+
+- **SLA / SLO** : Service Level Agreement / Service Level Objective.
+
+- **RPO / RTO** : Recovery Point Objective / Recovery Time Objective.
+
+- **DDD** : Domain-Driven Design, approche d'architecture logicielle
+  orientée domaine.
+
+- **SAST / DAST / SCA** : Static Application Security Testing / Dynamic
+  Application Security Testing / Software Composition Analysis.
+
+- **CI/CD** : Intégration Continue / Déploiement Continu.
+
+- **API REST** : Interface de programmation applicative basée sur le
+  protocole HTTP et le standard REST.
+
+- **gRPC** : Framework de communication inter-services basé sur
+  Protobuf.
+
+- **RabbitMQ** : Broker de messages utilisé pour la communication
+  asynchrone.
+
+- **MassTransit** : Framework .NET pour la gestion des messages
+  distribués.
+
+- **SAGA Pattern** : Modèle de gestion des transactions distribuées avec
+  compensation.
+
+- **OpenTelemetry** : Standard pour la collecte de métriques, logs et
+  traces distribuées.
+
+- **Prometheus / Grafana / Loki / Tempo** : Stack d'observabilité pour
+  métriques, visualisation, logs et traçage distribué.
+
+- **p95 **: une mesure statistique qui définit une valeur seuil telle
+  que *95 %*
+
+- **OpenStack** : Plateforme de cloud privé pour l'hébergement des
+  microservices.
+
+- **Kubernetes (K8s)** : Orchestrateur de conteneurs (Docker).
+
+- **Blue/Green Deployment / Canary Release** : Stratégies de déploiement
+  progressif.
+
+- Strangler Fig Pattern : Stratégie de migration applicative consistant
+  à remplacer progressivement les modules d'un système existant par de
+  nouveaux services, jusqu'à extinction complète de l'ancien.
+
+- **Feature Toggle** : Activation/désactivation de fonctionnalités de
+  manière contrôlée.
+
+- **Shadow Traffic** : Technique de migration consistant à dupliquer du
+  trafic réel vers le nouveau système sans impact utilisateur.
+
+- **Agile Scrum** : Méthodologie agile basée sur des itérations courtes
+  appelées *sprints* (2 à 4 semaines). Elle repose sur une planification
+  progressive, des revues fréquentes et une amélioration continue,
+  favorisant l'adaptation rapide aux besoins métiers.
+
+- **Squad** : Équipe pluridisciplinaire autonome composée généralement
+  de 6 à 8 personnes (développeurs, QA, DevOps, SecOps, Product Owner)
+
+- **Itération** : Cycle de développement court et répétitif (souvent 2 à
+  3 semaines) permettant de livrer un incrément logiciel testé et
+  potentiellement déployable en production.
+
+- **Sprint** : Période fixe (généralement 2 à 3 semaines) durant
+  laquelle une squad livre un incrément logiciel complet, testé et
+  potentiellement déployable. Chaque sprint inclut planification,
+  développement, tests et revue.
+
+- **MOA (Maîtrise d'Ouvrage)** : représente le métier, définit les
+  besoins et valide la conformité fonctionnelle.
+
+- **PM/CP (Project Manager / Chef de Projet)** : responsable du pilotage
+  global, de la planification et du suivi du projet.
+
+- **Architecte** : définit et valide les choix d'architecture technique
+  et applicative.
+
+- **Tech Lead** : responsable de la conception technique détaillée et du
+  support aux développeurs.
+
+- **Dev (Développeur)** : conçoit, code et maintient les microservices
+  et applications.
+
+- **QA (Quality Assurance)** : garantit la qualité via tests, validation
+  et vérification des livrables.
+
+- **DevOps** : assure l'intégration continue (CI/CD), l'automatisation
+  et le déploiement des environnements.
+
+- **SecOps** : en charge de la sécurité opérationnelle (PKI,
+  durcissement, audits, tests d'intrusion).
+
+- **Ops/Exploitation** : gère l'exploitation quotidienne du système, les
+  runbooks et le maintien en conditions opérationnelles.
+
+- **DBA/Data (Administrateur Bases de Données / Data)** : responsable de
+  la gestion des bases de données, de leur performance et de leur
+  sécurité.
+
+## 1.1 Rappel des exigences fonctionnelles du CDCF
+
+Le présent Cahier des Charges Technique (CdCT) s'appuie directement sur
+le **Cahier des Charges Fonctionnel (CDCF)**, qui formalise les besoins
+métiers exprimés par la Maîtrise d'Ouvrage (MOA).\
+Afin de garantir la cohérence entre les spécifications fonctionnelles et
+leur traduction technique, le tableau ci-dessous présente un **rappel
+synthétique des exigences fonctionnelles** identifiées dans le CDCF.
+
+Ces exigences constituent la **référence** pour :
+
+- La conception de l'architecture technique,
+
+- La planification des lots fonctionnels,
+
+- et la définition des responsabilités (cf. Matrice RACI).
+
+  ------------------------------------------------------------------------
+  Exigence CDCF Description de l\'exigence
+  (Référence)   
+  ------------- ----------------------------------------------------------
+  F1            Gérer les utilisateurs
+
+  F3            Gérer les autorisations et les rôles
+
+  F4            Gestion de l'authentification
+
+  F5            Enrôlements des partenaire
+
+  F6            Gestion du paiement en ligne
+
+  F7            Gestion du paiement par USSD.
+
+  F8            Gestion des paiements manuels
+
+  F9            Gestion de l'encaissement
+
+  F10.1         Inscription en ligne côté demandeur
+
+  F10.2         Inscription en ligne côté Administrateur GUOT
+
+  F11.1         Gestion de l'ajout ou la suppression d'un compte
+                utilisateur par un demandeur ou un signataire, côté
+                demandeur ou signataire.
+
+  F11.2         Gestion de l'ajout ou la suppression d'un compte
+                utilisateur par un demandeur ou un signataire côté
+                Administrateur GUOT
+
+  F12.1 .1      Gestion des déclarations d\'importation côté demandeur
+
+  F12.1 .2      Gestion des déclarations d\'importation côté signataire :
+                DI ordinaire non soumise à approbation de la DGMRFE.
+
+  F12.1 .3      Gestion des déclarations d\'importation côté signataire :
+                Pour des marchandises soumises à un régime spécial (ASI)
+
+  F12.2 .1      Gestion des déclarations d'exportation /ASE côté demandeur
+
+  F12.2 .2      Gestion des déclarations d'exportation non soumise à
+                approbation de la DGMRFE côté signataire
+
+  F12.2 .3      Gestion des déclarations d'exportation à régime spécial
+                ASE) côté signataire
+
+  F13.1         Gestion des assurance facultés côté demandeur
+
+  F13.2         Gestion des avenants d'assurance facultés côté demandeur
+
+  F13.3         Gestion des assurances facultés côté signataire
+
+  F14.1         Gestion des transports à l'importation (TI) Simple
+
+  F14.2         Gestion des transports à l'importation (TI) Master
+
+  F14.3         Gestion des transports à l'exportation (TE)
+
+  F14.4         Gestion des Transports multimodaux
+
+  F14.5         Gestion des transports à l'importation pour les
+                marchandises en transit
+
+  F14.6         Gestion des transports à l'exportation pour les
+                marchandises en transit
+
+  F15.1         Gestion des amendements des déclarations côté demandeur
+
+  F15.2         Gestion des amendements des déclarations côté signataire
+
+  F16.1         Gestion des certificats d\'origine côté demandeur
+
+  F16.2         Gestion des certificats d\'origine côté signataire
+
+  F17           Gestion de la disponibilité de produits et services
+
+  F18.1         Gestion de la souscription de produits et services pour
+                les produits ayant des prix fixes (Intervention technique,
+                vente BLR, ...
+
+  18.2          Gestion de la souscription de produits et services pour
+                les produits ayant des prix variables (formation à la
+                demande, statistiques
+
+  18.3          Gestion de la souscription de produits et services pour
+                les produits ayant des prix variables (formation à la
+                demande, statistiques, ...
+
+  F19.1         Gestion de la facturation au comptant
+
+  F19.2         Gestion de la facturation mensuelle
+
+  F20           Intégration des manifestes
+
+  F21           Suivi des escales
+
+  F22           Gestion du booking
+
+  F23           Gestion du carnet d\'adresses
+
+  F24           Gestion de l'interopérabilité avec des systèmes tiers
+
+  F25           Recherche et filtrage
+
+  F26.1         Gestion des notification automatique et ciblée
+
+  F26.2         Gestion des notifications à la demande
+
+  F27           Intégration des partenaires de contrôleur
+
+  F28           Gestion du Reporting avancé avec export de données
+
+  F29           Gestion des informations du profil utilisateur
+
+  F30.1         Gestion de l'assistance utilisateur côté demandeur
+
+  F30.2         Gestion de l'assistance utilisateur côté Administrateur
+                GUOT
+
+  F31           Gestion de la communication interactives
+
+  F32           Gestion des activations et réactivations manuelles des
+                comptes utilisateurs
+
+  F33           Gestion client (CRM intégré)
+
+  F34.1         Gestion du blocage automatique des cartes à puce.
+
+  F34.2         Blocage manuel
+
+  F35           Blocage automatique des droits d'accès annuel pour défaut
+                de paiement (Facturation annuelle)
+
+  F36           Gestion de l'autocomplétions intelligente
+
+  F37           Gestion de la mise à jour des taux de change
+
+  F38           Gestion de la synchronisation des positions tarifaires du
+                système du GUOT avec le système harmonisé des douanes.
+
+  F39           Gestion automatique des contrôles
+  ------------------------------------------------------------------------
+
+  : Tableau 1 : Rappel des exigences fonctionnelles du CDCF
+
+## 1.2 Contexte et périmètre
+
+Le système actuel, le SEG, mis en production en 2009 sous le nom de «
+Système Électronique GUOT », repose sur une architecture monolithique
+développée en C# version 2.0, avec une interface utilisateur en HTML4.
+Il est hébergé sur un environnement Windows Server 2008 et utilise une
+plateforme BizTalk 2009 pour la gestion des échanges.
+
+Cette configuration, désormais obsolète, présente plusieurs limitations
+majeures :
+
+- Performances globales insuffisantes, avec des lenteurs récurrentes,
+  particulièrement visibles lors des pics de charge.
+
+- Faible capacité de montée en charge, notamment en raison de l\'absence
+  d\'une architecture modulaire dotée de contrôleurs dédiés, ce qui
+  complique et ralentit les évolutions.
+
+- Technologies vieillissantes (C# 2.0, HTML4, Windows Server 2008, Sql
+  Server 2008, BizTalk 2009) limitant fortement la flexibilité et
+  l'évolutivité face aux nouveaux besoins métiers.
+
+- Forte interdépendance entre les composants, entraînant des délais et
+  coûts importants pour la maintenance et l'intégration de nouvelles
+  fonctionnalités.
+
+- Interopérabilité réduite avec les systèmes tiers, freinant
+  l'intégration dans l'écosystème global de l'organisation.
+
+Face à ces contraintes, une modernisation profonde de l'architecture du
+système est indispensable afin d'améliorer ses performances, sa
+maintenabilité et sa capacité d'adaptation aux besoins futurs.
+
+Le présent document définit le périmètre de la réalisation technique
+couvrant :
+
+- La description de l'ensemble des besoins fonctionnels issus du Cahier
+  des Charges Fonctionnel (CDCF), dont le détail complet est consultable
+  dans ce dernier ;
+
+- La déclinaison des spécifications techniques pour l'environnement
+  cible, incluant :
+
+  - Infrastructure ;
+
+  - Développement ;
+
+  - Intégration et déploiement ;
+
+  <!-- -->
+
+  - Exigences non fonctionnelles : SLA, sécurité, performance,
+    scalabilité, conformité, observabilité ;
+
+  - Stratégie de migration des données et plan de réversibilité.
+
+Ce document constitue la référence technique principale partagée entre
+l'ensemble des équipes techniques et fonctionnelles tout au long du
+cycle de vie du projet.
+
+Une matrice de traçabilité, assurant la corrélation entre le Cahier des
+Charges Fonctionnel (CDCF) et cahier des charges techniques (CdCT) est
+fournie afin de garantir la complétude et la vérifiabilité des
+exigences.
+
+## 1.3 Objectif
+
+Ce Cahier des Charges Technique (CdCT) définit le cadre de la refonte
+majeur du **système électronique GUOT (SEG)**, plateforme de commerce en
+ligne développée en 2009. Cette transformation vise à :
+
+- Moderniser l'architecture technique en migrant d'un modèle
+  monolithique vers une architecture microservices distribuée, afin
+  d'améliorer la scalabilité, la maintenabilité et la performance du
+  système ;
+
+- Enrichir la plateforme électronique avec de nouvelles fonctionnalités
+  stratégiques, répondant aux besoins évolutifs des utilisateurs finaux.
+
+## 1.4 Références et documents joints
+
+Les documents suivants sont référencés comme sources d\'exigences et de
+conformité pour la rédaction du présent CdCT :
+
+  -----------------------------------------------------------------------
+  Référence                                 Type
+  ----------------------------------------- -----------------------------
+  001/GUOT/DG/SAC/CDC/25                    Cahier des charges
+                                            fonctionnel
+
+  Politique de sécurité SI                  Référentiel interne de
+                                            sécurité
+
+  Normes ISO/IEC 27001 :2022, PCI-DSS v3.2, Référentiels externes
+  RGPD                                      
+  -----------------------------------------------------------------------
+
+  : Tableau 2 ; Références et documents
+
+# 2. Alignement fonctionnel et technique
+
+## 2.1 Mapping fonctionnel et technique
+
+Conformément au Cahier des Charges Fonctionnel (CDCF) et en appliquant
+les principes du Domain-Driven Design (DDD), l'architecture du SEG sera
+structurée autour de microservices représentant les domaines
+fonctionnels identifiés.
+
+Certaines fonctionnalités sont regroupées au sein d'un même domaine
+métier (un microservice unique couvrant plusieurs besoins fonctionnels),
+tandis que des domaines complexes ou critiques peuvent nécessiter
+plusieurs microservices complémentaires.
+
+Cette section établit la correspondance entre :
+
+- Les exigences fonctionnelles du CDCF, qui expriment les besoins
+  métiers ;
+
+- Leur **traduction technique** sous la forme de microservices
+  indépendants, de modules applicatifs dédiés, d'interfaces spécialisées
+  et de structures de données adaptées ;
+
+- Ainsi que les **contraintes transverses** (sécurité, conformité,
+  performance, méthodes de développement) qui s'appliquent à l'ensemble
+  des composants techniques.
+
+Cette articulation garantit que chaque exigence fonctionnelle est
+traduite en un **composant technique clair et identifiable**, ce qui :
+
+- Facilite la **validation fonctionnelle** lors des phases de conception
+  et de tests,
+
+- Renforce la **traçabilité** des exigences du CDCF vers le CDCT,
+
+- Et simplifie la **maintenance et les évolutions** futures du système.
+
+Dans ce cadre, les aspects de **sécurité et conformité** (chiffrement,
+authentification, audibilité, respect des normes **ISO/IEC 27001**,
+**RGPD**, **OWASP,** **PCI-DSS,** etc.) s'appliquent à chaque
+microservice et composant technique, assurant une cohérence globale et
+une résilience renforcée du système.
+
+**Clés de lecture.**
+
+- *Type de lien* : **D** = Direct (le MS implémente la fonction), **P**
+  = Partiel (contribution), **T** = Transversal (support : Auth, Notif,
+  API GW).
+
+- Une fonction peut être couverte par **plusieurs microservices** (N↔N).
+
+  -------------------------------------------------------------------------------------------------------------
+  Domaine DDD        Réf. CDCF      Fonctions métier (CDCF)      Microservice(s)        Type de données  Type
+                                                                                        métier           
+  ------------------ -------------- ---------------------------- ---------------------- ---------------- ------
+  Gestion des        F1, F3, F4,    Gestion des utilisateurs,    enrolmentService       Utilisateur,     D/T
+  utilisateurs       F5, F10, F11   enrôlement/inscription,                             profils,         
+                                    profils                                             organisations    
+
+  Accès & Sécurité   F29, F32, F34, Rôles et autorisations,      auth-service,          Rôles,           D/T
+                     F35            certificats,                 api-gateway            certificats,     
+                                    activations/réactivations,                          accès            
+                                    blocages cartes & accès                                              
+
+  Assurances         F13.1, F13.2,  Assurances, avenants         AssuranceService       Polices,         D
+                     F13.3          (demandeur & signataire)                            avenants à       
+                                                                                        l'importation    
+
+  Paiement           F6, F7, F8,    Paiements (en ligne, USSD,   paiementService        Transactions,    D/T
+                     F9, F19.1--.2  manuels), encaissements,                            paiements,       
+                                    blocages liés au paiement                           encaissements    
+
+  Facturation        F18.1--.3, F35 Souscriptions, facturation,  FacturationService     Factures, reçus, D
+                                    reçus                                               souscriptions    
+
+  Déclaration        F12.1.1--.3,   Déclarations d'importation   declarationDiService   Déclaration      D
+  d'importation                     (DI)                                                importation      
+
+  Déclaration        F12.2.1--.3    Déclarations d'exportation   declarationDeService   Déclaration      D
+  d'exportation                     (DE)                                                exportation      
+
+  Amendements        F12.1.1--.3,   Amendements (modifications   AmendementSerevice     Avis             D
+                     F12.2.1--.3    de déclarations, reprises,                          d'annulations,   
+                                    corrections)                                        Avis de          
+                                                                                        modifications et 
+                                                                                        avis de          
+                                                                                        prorogations     
+
+  Certifications     F15.1--.2,     Certificats d'origine,       certificatSservice     Certificats      D
+                     F16.1--.2                                                          d'origine,       
+
+  Transport à        F14.1--.6      TI (simple, master,          TransportTiService     Données des      D/P
+  l'importation                     transit),                                           transports à     
+                                                                                        l'importation    
+
+  Transport à        F20            TE (simple, master,          TransportTeService     Données des      D/P
+  l'exportation                     transit),                                           transports à     
+                                                                                        l'exportation    
+
+  Gestion de stock   F17, F36       Disponibilité produits &     StockService,          Produits,        D
+                                    services                                            catalogues       
+
+  Référentiels       F18.1--.3,     Tarifs, taux de change,      referentielService     Pays, Ports,     D
+                     F37, F38       autocomplétion, Carnet                              Aéroports taux   
+                                    d'adresses                                          de change,       
+                                                                                        Devises,         
+                                                                                        Départements,    
+                                                                                        Module,          
+                                                                                        Corridors,       
+                                                                                        positions        
+                                                                                        tarifaires,      
+                                                                                        Fleuves,         
+                                                                                        Positions        
+                                                                                        tarifaires,      
+                                                                                        Incoterms, Unité 
+                                                                                        statistiques     
+
+  Notification       F26.1--.2      Notifications (automatiques, NotificationService    Notifications    D/P
+                     F30.1--.2, F31 ciblées, à la demande),                                              
+                                    Assistance, messagerie,                                              
+                                    communication                                                        
+
+  Reporting &        F33            Reporting, export,           StatService            Rapports,        D/P
+  Statistiques                      statistiques                                        statistiques     
+
+  Documents          F12.x, F15.x,  Génération, stockage,        DocumentService        Documents,       D/P
+                     F16.x          signature, archivage,                               archives, pièces 
+                     (transverse)   versionning                                         jointes          
+
+  Interopérabilité   F24 (+         Intégration systèmes tiers,  routage-service        Connecteurs,     D/T
+                     intégrations   échanges API/EDI, webhooks                          contrats d'API,  
+                     externes)                                                          événements,      
+                                                                                        métadonnées      
+
+  Relation Client    F23, F25, F28  CRM,                         crm-service,           Clients,         D/P
+                                                                 search-service         contacts, CRM    
+  -------------------------------------------------------------------------------------------------------------
+
+  : Tableau 3 ; Découpage de l\'application en domaine
+
+## 2.2 Architecture technique cible basée sur les microservices
+
+La refonte du Système Électronique GUOT (SEG) repose sur une
+architecture cible microservices, organisée en couches complémentaires.
+
+Chacune de ces couches contribue à la cohérence, à la sécurité, à la
+performance et à l'interopérabilité du système, tout en garantissant son
+intégration harmonieuse dans l'écosystème existant.
+
+Pour illustrer cette architecture, la description suivante présente les
+principales couches, en commençant par celles visibles des usagers
+jusqu'aux composants techniques de fondation.
+
+**Frontend (React/Angular -- Microfrontends) :** couche de présentation
+accessible via web et mobile, décomposée en micro-frontends pour plus de
+modularité et d'évolutivité.
+
+**API Gateway :** En lien direct avec le frontal, l'API Gateway
+constitue le point d'entrée unique du système. Elle centralise la
+gestion des accès, l'authentification, le routage et la sécurisation des
+appels, offrant ainsi une porte d'accès normalisée aux différents
+services internes.
+
+**Microservices métiers :** Derrière la passerelle, les microservices
+représentent le cœur fonctionnel de l'architecture. Chacun correspond à
+un domaine métier clé (déclarations DI/DE, transit TI/TE, assurance,
+référentiels, certificats, enrôlement, paiement, facturation). Autonomes
+mais interconnectés, ils communiquent via des contrats d'API et des
+événements partagés.
+
+**Event Bus (Publisher/Subscriber) :** Pour orchestrer ces échanges, un
+bus de messages asynchrones prend le relais. Il assure la communication
+en temps réel entre microservices, réduit les dépendances directes et
+renforce la résilience du système.
+
+**Data Layer :** Les données sont ensuite prises en charge par une
+couche de stockage polyglotte. Chaque technologie est choisie en
+fonction des besoins (relationnel, documentaire, cache), garantissant la
+performance et la flexibilité des traitements.
+
+**Infrastructure :** Au-dessous, l'infrastructure constitue le socle
+d'exécution. L'orchestration des conteneurs repose sur Kubernetes
+déployé dans un cloud privé OpenStack, garantissant scalabilité
+horizontale, tolérance aux pannes et haute disponibilité.
+
+**Authentification (PKBOX mTLS)** : mécanisme central de protection de
+la solution, basé sur l'authentification mutuelle par certificats
+numériques. Il garantit que chaque communication est sécurisée et que
+seules les entités autorisées peuvent interagir. Ce dispositif
+s'accompagne d'une gestion des identités et des accès (IAM), permettant
+un contrôle strict des privilèges et une traçabilité des actions au sein
+du système.
+
+**Supervision & Observabilité** : Enfin, l'ensemble est surplombé par
+une couche de supervision. Grâce aux outils d'observabilité (Prometheus,
+Grafana, Loki, Tempo), le système bénéficie d'un suivi en continu de ses
+performances et d'une détection proactive des incidents. Les flux
+synchrones (REST) et asynchrones (pub/sub) sont intégrés dans une
+supervision unifiée, avec des stratégies de déploiement progressif
+limitant les risques.
+
+## 2.3 Principes directeurs et contraintes techniques
+
+La conception du SEG repose sur des principes structurants qui
+garantissent sa robustesse et sa pérennité :
+
+1.  **Sécurité by design** : intégration native de la PKI/PKBox et de
+    l'authentification forte (mTLS, JWT), chiffrement systématique des
+    flux et des données, conformité ISO 27001, RGPD, PCI-DSS.
+
+2.  **Interopérabilité standardisée** : adoption des standards ouverts
+    (REST/JSON, gRPC/Protobuf, OpenAPI/AsyncAPI), pour faciliter les
+    échanges avec les systèmes tiers nationaux et internationaux.
+
+3.  **Évolutivité et résilience** : conception modulaire permettant la
+    montée en charge horizontale, la tolérance aux pannes et le
+    remplacement progressif des composants selon le modèle *Strangler
+    Fig*.
+
+4.  **Performance et disponibilité** : respect d'objectifs mesurables
+    (latence p95 ≤ 300ms, SLA ≥ 99,9 %), avec auto-scaling basé sur la
+    charge réelle.
+
+5.  **Observabilité et traçabilité** : centralisation des logs,
+    métriques et traces (OpenTelemetry, Prometheus, Grafana, Loki),
+    auditabilité complète des actions et transactions.
+
+**Schéma d'architecture microservices du SEG**
+
+![Figure 1 : Schéma d'architecture microservices du
+SEG](media/image1.png){width="6.69375in" height="5.012062554680665in"}
+
+# 3. Spécifications techniques détaillées
+
+## Microservice enrôlement
+
+Domaine fonctionnel : Le **microservice EnrolementService** est en
+charge de l'inscription et de l'enrôlement des usagers (clients et
+partenaires) ainsi que de la gestion du cycle de vie des utilisateurs
+(création, modification, suspension, révocation) et de leurs
+rôles/permissions.
+
+Il constitue un pilier du SEG en garantissant la **sécurité des accès
+par contrôle administratif**, la traçabilité des actions et la
+conformité réglementaire, tout en offrant une gestion centralisée et
+transparente des utilisateurs et profils.
+
+**Acteurs concernés**
+
+**Clients (inscription en ligne) :**
+
+- Importateurs et Exportateurs ;
+
+- Acteurs logistiques et transport (transitaires, commissionnaires,
+  transporteurs, opérateurs de terminaux).
+
+**Partenaires (enrôlement par GUOT) :**
+
+- Douanes ;
+
+- Ministère du Commerce ;
+
+- Organismes de contrôle qualité ;
+
+- Banques ;
+
+- Compagnies d'assurance.
+
+**Responsabilités**
+
+- **Métier :** Direction Commerciale, d'Exploitation et du Marketing
+  (DCEM) ;
+
+- **Technique :** Direction des Systèmes d'Information (DSI) ;
+
+**Objectifs**
+
+- Offrir une plateforme centralisée pour gérer l'inscription,
+  l'enrôlement et les utilisateurs ;
+
+- Automatiser le contrôle de cohérence et la détection des doublons ;
+
+- Garantir la traçabilité et la transparence de la gestion des comptes
+  et rôles ;
+
+- Faciliter l'administration des permissions d'accès applicatives.
+
+**Fonctions clés**
+
+- Soumission et traitement des demandes d'inscription/enrôlement ;
+
+- Gestion du cycle de vie complet des utilisateurs ;
+
+- Suivi en temps réel des statuts et historiques des comptes ;
+
+- Gestion centralisée des rôles (opérateur, administrateur) et
+  permissions ;
+
+- Journalisation complète et audit traçable.
+
+**Architecture et technologies**
+
+- Back-end
+
+  - Langage/Framework : .NET 8 / ASP.NET Core Web API ;
+
+  - ORM / Accès données : Entity Framework Core, Dapper ;
+
+  - Base de données : SQL Server 2022 (cluster HA + réplication).
+
+## Microservice dossier
+
+**Nom du microservice :** DossierService  
+
+**Domaine fonctionnel :** Gestion complète du cycle de vie des dossiers
+d\'importation et d\'exportation dans le système électronique GUOT (SEG)
+de la République du Congo.
+
+### Acteurs Concernés
+
+**Clients**
+
+- **Importateurs ;**
+
+- **Exportateurs ;**
+
+- **Transitaires.**
+
+**Partenaires**
+
+- Direction générale du Commerce Intérieur ;
+
+- Direction générale du Commerce Extérieur ;
+
+- Direction générale de la monnaie et des relations financières avec
+  l\'extérieur ;
+
+- Banques.
+
+**Responsabilités**
+
+- **Technique** : Direction des Systèmes d'Information (DSI) ;
+
+- **Métier** : Direction Commerciale, d'Exploitation et du Marketing
+  (DCEM).
+
+### 3.2.2. Objectifs
+
+- Permettre la création et gestion en ligne des dossiers
+  d\'importation/exportation ;
+
+- Automatiser la validation et le contrôle des dossiers ;
+
+- Sécuriser l\'accès et tracer toutes les opérations ;
+
+- Digitaliser complètement le processus de déclaration ;
+
+- Assurer la conformité aux réglementations internationales ;
+
+- Suivi complet du cycle de vie des dossiers avec audit trail ;
+
+- Intégration avec les systèmes informatiques des partenaires ;
+
+- Génération automatique des numéros.
+
+### 3.2.3. Fonctions Clés
+
+- **Gestion des modes de transport** : maritime, aérien, routier,
+  fluvial
+
+- **Soumission du formulaire de dossier** avec pièces jointes et
+  informations complètes
+
+- **Journalisation et audit complet** de toutes les opérations
+
+- **Génération de documents** requis pour les autorités
+
+- **Suivi du statut** des dossiers en temps réel
+
+### 3.2.4. Technologies utilisées
+
+**Backend**
+
+- **Langage / Framework** : .NET 8 / ASP.NET Core Web API
+
+- **ORM / Accès données** : Entity Framework Core, Repository Pattern
+
+- **Base de données** : SQL Server 2022 (cluster HA, réplication)
+
+- **Architecture**: Clean Architecture avec CQRS (Command Query
+  Responsibility Segregation)
+
+- **Patterns** : MediatR, AutoMapper, FluentValidation
+
+## Microservice TransportService
+
+Domaine fonctionnel : Le microservice **TransportService** gère les
+opérations de transport liées aux importations, exportations, transits
+et modes multimodaux dans le SEG.\
+Il permet de :
+
+- Créer et gérer les **Transports à l'Import (TI)** et **Export (TE)**
+  (partiels ou totaux) à partir des documents DI/DE ;
+
+- Gérer les **TI-Master** rattachés à un BL-Master ;
+
+- Supporter les **transports multimodaux** (routier, fluvial, maritime,
+  aérien) ;
+
+- Gérer les **TI/TE de transit** avec facturation TI-transit HT ;
+
+- Informer en temps réel les microservices concernés (Notification,
+  facturation, etc.).
+
+### Acteurs concernés
+
+- **Importateurs** : crée un TI et suit les notifications ;
+
+- **Exportateurs** : crée un TE et suit les notifications ;
+
+- **Transitaires** : saisit TI/TE, TI-Master, transit ;
+
+- **Agent groupeurs** : souscrit TI-Master et rattache les TI ;
+
+- **Services externes** : Authentification, Référentiels DI/DE/ASE/AFI,
+  Facturation, Notifications.
+
+### Responsabilités
+
+- **Métier** : Direction Commerciale, de l'Exploitation et du
+  Marketing ;
+
+- **Technique** : Direction des Systèmes d'Information
+
+### 3.3.3. Objectifs
+
+- Gérer le cycle de vie complet des **demandes de Transport** (TI, TE,
+  transit, multimodal) ;
+
+- Assurer la **traçabilité et le suivi des statuts** : Élaboré → AE
+  (Attente Évaluation) → Ouvert ;
+
+- Garantir l'**interopérabilité** avec les microservices externes
+  (DI/DE, Assurance, Facturation, Notifications) ;
+
+- Permettre à l'importateur de **soumettre, suivre, corriger et
+  télécharger** ses documents de transport.
+
+### 3.3.4. Fonctions Clés
+
+- **Création / Élaboration d'un Transport** : pré-remplissage à partir
+  de la DI/DE ;
+
+- **Soumission** : passage du statut à AE ;
+
+- **Vérification Assurance** : contrôle d'une police valide et non
+  encore utilisée ;
+
+- **Validation CCC** : partenaire externe évalue et approuve ;
+
+- **Changement de statuts** : Élaboré, AE, Ouvert ;
+
+- **Notifications** : envoi automatique à l'importateur à chaque étape
+  clé ;
+
+- **Interopérabilité** : intégration avec DI/DE, Assurance, Facturation,
+  Notifications.
+
+### 3.3.5. Technologies utilisées 
+
+- **Langage / Framework** : .NET 8 / ASP.NET Core Web API ;
+
+- **ORM / Accès données** : Entity Framework Core, Repository Pattern ;
+
+- **Base de données** : SQL Server 2022 (cluster HA, réplication) ;
+
+- **API** : OpenAPI (Swagger UI) ;
+
+- **Conteneurs** : Docker, Kubernetes.
+
+## Microservice Assurance
+
+Nom du microservice : AssuranceService
+
+**Domaine fonctionnel** : Gestion des assurances de transport de
+marchandises dans le SEG, incluant la création de contrats d\'assurance,
+le calcul des primes, la gestion des marchandises assurées et le suivi
+des différents types de transport.
+
+### Acteurs concernés
+
+Clients :
+
+- Importateurs ;
+
+- Transitaires.
+
+Partenaires :
+
+- Compagnies d'assurances ;
+
+- Courtiers ;
+
+- Agents généraux.
+
+### Responsabilités
+
+Métier : Direction Commerciale, d\'Exploitation et du Marketing (DCEM)
+
+Technique : Direction des Systèmes d\'Information (DSI)
+
+### 3.4.3. Objectifs
+
+- Automatiser la gestion des assurances : Création, modification et
+  suivi des contrats d\'assurance ;
+
+- Calculer automatiquement les primes : Application des taux selon les
+  garanties et types de transport ;
+
+- Prendre en charge les différents modes de transport : Maritime,
+  aérien, routier et fluvial ;
+
+- Sécuriser les données : Chiffrement et traçabilité complète des
+  opérations.
+
+### 3.4.3. Fonctions clés
+
+- Gestion des contrats d\'assurance : Création, consultation,
+  modification et suppression des polices ;
+
+- Calcul automatique des primes : Application des taux selon les
+  garanties et types de transport ;
+
+- Gestion des marchandises : Enregistrement et suivi des marchandises
+  assurées avec leurs spécificités ;
+
+- Types de transport : Support pour 4 modes (maritime, aérien, routier,
+  fluvial) avec leurs spécificités ;
+
+- Gestion des cotations : Création et suivi des devis d\'assurance ;
+
+- Configuration des garanties : Gestion des types de garanties et leurs
+  taux ;
+
+- Journalisation et audit : Traçabilité complète de toutes les
+  opérations.
+
+### 3.4.4. Technologies utilisées
+
+Backend :
+
+- Langage / Framework : .NET 8 / ASP.NET Core Web API ;
+
+- ORM / Accès données : Entity Framework Core avec PostgreSQL ;
+
+- Base de données : SqlServer (cluster HA, réplication) ;
+
+- Architecture : Clean Architecture avec séparation.
+
+## Microservice Certificat d'origine
+
+Domaine fonctionnel : Le microservice COService permet aux exportateurs
+de soumettre des demandes de certificats d'origine (CO) pour leurs
+marchandises, de suivre un workflow de validation puis de récupérer le
+certificat validé. Le système permet aux demandeurs de suivre la
+progression des validations.
+
+### 3.5.1. Acteurs concernés
+
+- **Exportateur (Demandeur) : initie la demande et consulte ses
+  certificats ;**
+
+- **La chambre consulaire ;**
+
+- **Microservices externes :**
+
+<!-- -->
+
+- **Auth : authentification ;**
+
+- **Documents : gestion des pièces justificatives ;**
+
+- **Notifications : envoi des notifications.**
+
+### 3.5.2. Responsables
+
+- **Métier** : Direction Commerciale, de l'Exploitation et du
+  Marketing ;
+
+- **Technique** : Direction des Systèmes d'Information.
+
+### 3.5.3. Objectif
+
+- Gérer les **demandes de certificat d'origine** pour les exportateurs ;
+
+- Garantir la **conformité réglementaire** dans l'émission des CO ;
+
+- Faciliter l'**interopérabilité internationale** via CO-Exchange ;
+
+- Permettre un suivi clair et transparent du processus par
+  l'exportateur.
+
+### 3.5.4. Fonctions Clées
+
+- **Soumission** : saisie formulaire + pièces jointes ;
+
+- Gestion du workflow de validation ;
+
+- Interopérabilité avec les systèmes externes.
+
+### 3.5.5. Technologies utilisées 
+
+- **Langage / Framework** : .NET 8 / ASP.NET Core Web API ;
+
+- **ORM / Accès données** : Entity Framework Core, Repository Pattern ;
+
+- **Base de données** : SQL Server 2022 (cluster HA, réplication) ;
+
+- **API** : OpenAPI (Swagger UI) ;
+
+- **Conteneurs** : Docker, Kubernetes.
+
+### Microservice Paiement
+
+**Nom du microservice : PaiementService**
+
+**Domaine fonctionnel :** Gestion des paiements liés aux opérations du
+SEG (assurances, déclarations, droits et taxes, facturation).\
+Il prend en charge la collecte, la validation et la confirmation des
+transactions financières via les banques et passerelles de paiement
+intégrées.
+
+### Acteurs concernés
+
+**Clients :**
+
+- Chargeurs
+
+- Transitaires
+
+- Consignataires
+
+**Partenaires :**
+
+- Banques
+
+- Assureurs
+
+**Organisation interne :**
+
+- Comptabilité / Direction Financière (suivi et validation comptable)
+
+**Organisation de la procédure**
+
+- **Client (chargeurs/Transitaire)** : initie un paiement via le portail
+  SEG (ex. droits et taxes, assurance).
+
+- **PaiementService** :
+
+  - Génère une demande de paiement (montant, référence, type
+    d'opération).
+
+  - Envoie la requête vers la passerelle de paiement ou l'API bancaire.
+
+  - Reçoit la réponse (succès, rejet, en attente).
+
+  - Met à jour le statut du dossier (déclaration, assurance).
+
+  - Publie un événement de type PaiementEffectue ou PaiementEchoue.
+
+- **Système de Notification** : informe automatiquement l'importateur,
+  la banque et les autres services concernés.
+
+**Authentification et traçabilité :**
+
+- Toutes les transactions sont horodatées et journalisées.
+
+### Responsabilités
+
+- **Métier :** Direction Financière et Comptable (DFC) ;
+
+- **Technique :** Direction des Systèmes d'Information (DSI).
+
+### Objectifs
+
+- Automatiser et sécuriser les paiements des services SEG ;
+
+- Intégrer les banques locales et internationales via API ou
+  passerelles ;
+
+- Garantir la traçabilité et la conformité réglementaire (audit) ;
+
+- Gérer les remboursements et les litiges de paiement.
+
+### Fonctions clés
+
+- Génération de demandes de paiement (assurance, déclaration,
+  facturation) ;
+
+- Intégration API bancaire et passerelles de paiement ;
+
+- Gestion des statuts (succès, échec, en attente) ;
+
+- Journalisation complète des transactions ;
+
+- Publication d'événements (ex. PaiementEffectue) pour les autres
+  microservices ;
+
+- API REST pour consultation des paiements et intégration externe.
+
+### Architecture et technologies
+
+**Backend :**
+
+- .NET 8 / ASP.NET Core Web API **ou** Node.js (selon choix de cohérence
+  technologique) ;
+
+- PostgreSQL (persistance des transactions) ;
+
+- RabbitMQ.
+
+## Microservice Notifications
+
+**Domaine fonctionnel** : Le microservice Notifications est un composant
+central de l'architecture du SEG. Il assure la gestion et l'envoi
+automatique de notifications aux différents acteurs du système.
+
+### Acteurs concernés
+
+- Autres microservices du système ;
+
+- Systèmes externes.
+
+### Objectifs :
+
+- Informer les usagers de l'évolution de leurs dossiers en temps réel ;
+
+- Notifier les signataires des actions à réaliser ;
+
+- Diffuser les alertes de validation, rejet ou paiement ;
+
+- Centraliser la gestion des canaux de communication ;
+
+- Journaliser toutes les tentatives d'envoi et gérer les erreurs.
+
+### Fonctions clés
+
+- Recevoir une notification SMS ou e-mail ;
+
+- Être alerté en cas de rejet de dossier ;
+
+- Être informé d'une validation ou d'un paiement confirmé ;
+
+- Notifier les signataires qu'une action est requise ;
+
+- Alerter les administrateurs GUOT d'un incident technique.
+
+### 3.7.4. Technologies utilisées
+
+- Backend: Python (FastAPI / Django REST);
+
+- Base de données : PostgreSQL ;
+
+- Messagerie : RabbitMQ/Kafka (évolution) ;
+
+- Services externes: SMS Gateway, SMTP/SendGrid;
+
+- Observabilité : ELK, Prometheus ;
+
+- Sécurité : OAuth2/JWT, TLS/HTTPS.
+
+## Microservice Facturation
+
+**Nom du microservice : FacturationService**
+
+**Domaine fonctionnel :**
+
+Gestion des factures liées aux opérations du SEG (assurances,
+déclarations, droits et taxes, autres services).\
+Le service automatise la génération, l'émission, le suivi et l'archivage
+des factures, en conformité avec les normes comptables et fiscales.
+
+### Acteurs concernés
+
+**Clients :**
+
+- Importateurs
+
+- Exportateurs
+
+- Transitaires
+
+**Partenaires :**
+
+- Banques
+
+- Assureurs
+
+**Responsabilités**
+
+- **Métier :** Direction Financière & Comptabilité ;
+
+- **Technique :** Direction des Systèmes d'Information.
+
+### Objectifs
+
+- Automatiser la génération des factures ;
+
+- Assurer la conformité fiscale et légale ;
+
+- Faciliter le paiement et le suivi des opérations ;
+
+- Offrir une traçabilité complète pour audit et reporting.
+
+### Fonctions clés
+
+- Génération automatique de factures (PDF/électroniques) ;
+
+- Gestion multi-taxes (TVA, droits et taxes) ;
+
+- Archivage et consultation sécurisée des factures ;
+
+- API REST pour consultation et téléchargement ;
+
+- Horodatage et journalisation de toutes les émissions.
+
+### Technologies utilisées
+
+**Backend :**
+
+- .NET 8 / ASP.NET Core Web API (cohérence avec Assurance, Paiement)
+
+- PostgreSQL (stockage factures et statuts)
+
+- RabbitMQ (écoute des événements Assurance, Déclaration, Paiement et
+  publication FactureGeneree)
+
+## Microservice Authentification
+
+**Domaine fonctionnel :** Le microservice d'authentification (AuthN)
+assure la gestion et la validation des identités, basé sur une PKI
+intégrée via PKBOX (HSM/SSCD & services PKI) et une API Gateway comme
+passerelle. Il fournit une authentification forte (certificats X.509,
+mTLS, JWT) et sécurise les échanges avec les APIs métiers.
+
+Contraintes clés
+
+- Toute API métier doit obligatoirement passer par l'API Gateway.
+
+- Authentification basée sur certificats X.509 et/ou JWT (compatibilité
+  OIDC).
+
+- Cycle de vie des certificats géré par le microservice.
+
+- Journaux immuables, signés et horodatés pour la conformité.
+
+### Objectifs
+
+Le microservice vise à :
+
+- Fournir une authentification forte (mTLS avec certificats X.509 et JWT
+  signés par HSM PKBOX).
+
+- Protéger les APIs métiers via une API Gateway.
+
+- Intégrer le cycle de vie des certificats (inscription, renouvellement,
+  révocation, OCSP/CRL).
+
+- Centraliser l'audit, l'observabilité et la traçabilité réglementaire.
+
+### Composants et Rôles
+
+**API Gateway**
+
+L'API Gateway assure la sécurisation et la gestion centralisée des accès
+aux APIs :
+
+- Terminaison TLS et mTLS (validation de la chaîne de confiance) ;
+
+- Plugins: jwt/jwk, OIDC, rate-limiting, ACL, keyauth, mTLS auth,
+  bot-detection, request-transformer, WAF;
+
+- Gestion RBAC et groupes de consommateurs ;
+
+- Déploiement en mode déclaratif (DB-less) ou avec base Postgres.
+
+**PKBOX / PKI**
+
+Le PKBOX fournit les services PKI et HSM nécessaires :
+
+- Génération et stockage de clés dans HSM ;
+
+- Émission et gestion de certificats X.509 ;
+
+- Publication CRL et service OCSP ;
+
+- Autorités : Root CA (offline) et Issuing CA (online) ;
+
+- Profils de certificats : serveur, client, device, signature.
+
+### Technologies utilisées
+
+- .NET 8.0 / ASP.NET Core Web API;
+
+- PKBOX (HSM/SSCD, PKI Services);
+
+- API Gateway (Ingress Controller avec plugins sécurité : jwt, OIDC,
+  mTLS, WAF)
+
+## Microservice référentiels
+
+Le domaine « Référentiel » a été refondu en plusieurs microservices
+spécialisés afin d'assurer la normalisation, la traçabilité et la
+conformité des données de base (géographie, transport, douane, finance,
+métadonnées) et d'outiller l'administration du système (API d'admin et
+tableau de bord). Cette segmentation par domaines fonctionnels réduit
+les couplages, facilite l'évolution indépendante, améliore les
+performances et aligne l'architecture aux frontières de contexte
+(bounded contexts) identifiées.
+
+Chaque fiche ci‑dessous synthétise les rubriques demandées pour chaque
+microservice.
+
+**MS‑001 - GEO‑REFERENTIEL**
+
+**1) Nom du microservice** : Geo‑Référentiel (MS‑001)
+
+**2) Domaine fonctionnel** : Référentiel géographique : pays,
+départements, corridors, routes.
+
+**3) Acteurs concernés **:
+
+Microservice Déclaration d'Importation, Microservice Déclaration
+d'Exportation, Microservice Assurance Facultés, Microservice Paiement,
+Microservice Enrôlement, Microservice Transport à l'Importation,
+Microservice Transport à l'Exportation, Microservice Certificat
+d'Origine, Microservice Amendement, ainsi que les interfaces Admin
+Dashboard/API.
+
+**4) Responsabilités** :
+
+- Centraliser et normaliser les entités géographiques ;
+
+- Garantir l'unicité des codes et la cohérence transversale ;
+
+- Publier des événements de changement pour synchroniser les
+  consommateurs.
+
+**5) Objectifs**
+
+- Réduire les erreurs de saisie géographique et accélérer les
+  recherches ;
+
+- Servir de socle aux services transport/douane pour la localisation.
+
+**6) Fonctions clés**
+
+- CRUD sur pays, départements, corridors, routes, etc. ;
+
+- Recherche par code (ISO, codes internes), pagination, filtres.
+
+- Publication d'événements (création/mise à jour/suppression).
+
+- Exposition de métriques et healthcheck.
+
+**7) Architecture & technologies**
+
+- API REST (NestJS/Node.js), PostgreSQL dédié, TypeORM (migrations),
+  RabbitMQ pour événements.
+
+- Observabilité : Prometheus, OpenTelemetry/Jaeger. Sécurité et
+  rate‑limiting via API Gateway (Kong).
+
+**TRANSPORT‑REFERENTIEL**
+
+**1) Nom du microservice : Transport**‑Référentie
+
+**2) Domaine fonctionnel**
+
+Référentiel transport : aéroports, ports, modes/types de transport,
+unités de chargement, unités statistiques.
+
+**3) Acteurs concernés**
+
+Microservice Déclaration d'Importation, Microservice Déclaration
+d'Exportation, Microservice Assurance Facultés, Microservice Paiement,
+Microservice Enrôlement, Microservice Transport à l'Importation,
+Microservice Transport à l'Exportation, Microservice Certificat
+d'Origine, Microservice Amendement, ainsi que les interfaces Admin
+Dashboard/API.
+
+**4) Responsabilités**
+
+- Standardiser les codes IATA/OACI/ports et typologies transport ;
+
+- Mettre à disposition un catalogue unifié pour les processus
+  logistiques et douaniers ;
+
+- Émettre des événements de synchronisation.
+
+**5) Objectifs**
+
+- Réduire les erreurs de saisie transport et accélérer la validation des
+  dossiers.
+
+**6) Fonctions clés**
+
+- CRUD aéroports/ports/modes/types/unités. - Recherche par code
+  (IATA/OACI/ports) ; listes paginées.
+
+- Émission d'événements, métriques, healthcheck.
+
+**7) Architecture & technologies**
+
+- API REST (NestJS/Node.js), PostgreSQL dédié, TypeORM (migrations),
+  RabbitMQ pour événements.
+
+- Observabilité : Prometheus, OpenTelemetry/Jaeger. Sécurité et
+  rate‑limiting via API Gateway (Kong).
+
+**DOUANE‑REFERENTIEL**
+
+**1) Nom du microservice :** Douane‑Référentiel
+
+**2) Domaine fonctionnel **: Nomenclature tarifaire : sections,
+divisions, chapitres, catégories, positions (codes HS/SH, etc.).
+
+**3) Acteurs concernés**
+
+Microservice Déclaration d'Importation, Microservice Déclaration
+d'Exportation, Microservice Assurance Facultés, Microservice Paiement,
+Microservice Enrôlement, Microservice Transport à l'Importation,
+Microservice Transport à l'Exportation, Microservice Certificat
+d'Origine, Microservice Amendement, ainsi que les interfaces Admin
+Dashboard/API.
+
+**4) Responsabilités**
+
+- Centraliser et contrôler la nomenclature tarifaire et ses évolutions ;
+
+- Assurer la conformité réglementaire et l'auditabilité des
+  changements ;
+
+- Propager les mises à jour aux consommateurs.
+
+**5) Objectifs**
+
+Réduire les erreurs de classification et accélérer les traitements
+douaniers.
+
+**6) Fonctions clés**
+
+- CRUD sur sections/divisions/chapitres/catégories/positions.
+
+- Recherche par code et navigation hiérarchique.
+
+- Événements de synchronisation, métriques, healthcheck.
+
+**7) Architecture & technologies**
+
+- API REST (NestJS/Node.js), PostgreSQL dédié, TypeORM (migrations),
+  RabbitMQ pour événements.
+
+- Observabilité : Prometheus, OpenTelemetry/Jaeger. Sécurité et
+  rate‑limiting via API Gateway (Kong).
+
+**FINANCE‑REFERENTIEL**
+
+**1) Nom du microservice** : Finance‑Référentiel
+
+**2) Domaine fonctionnel **: Devises, taux de change (historisés),
+Incoterms.
+
+**3) Acteurs concernés**
+
+Microservice Déclaration d'Importation, Microservice Déclaration
+d'Exportation, Microservice Assurance Facultés, Microservice Paiement,
+Microservice Enrôlement, Microservice Transport à l'Importation,
+Microservice Transport à l'Exportation, Microservice Certificat
+d'Origine, Microservice Amendement, ainsi que les interfaces Admin
+Dashboard/API.
+
+**4) Responsabilités**
+
+- Centraliser les devises et taux, fiabiliser les calculs, tracer les
+  mises à jour ;
+
+- Synchroniser les systèmes consommateurs lors de variations de taux.
+
+**5) Objectifs**
+
+Réduire les erreurs liées aux conversions et améliorer la précision des
+calculs.
+
+**6) Fonctions clés**
+
+- CRUD devises, synchronisation/maj des taux, gestion Incoterms ;
+
+- Endpoints de consultation par code ISO, historisation, événements.
+
+**7) Architecture & technologies**
+
+- API REST (NestJS/Node.js), PostgreSQL dédié, TypeORM (migrations),
+  RabbitMQ pour événements.
+
+- Observabilité : Prometheus, OpenTelemetry/Jaeger. Sécurité et
+  rate‑limiting via API Gateway (Kong).
+
+**META‑REFERENTIEL**
+
+**1) Nom du microservice** : Meta‑Référentiel
+
+**2) Domaine fonctionnel **: Métadonnées transversales, statuts,
+journalisation fine des changements (audit/trace).
+
+**3) Acteurs concernés**
+
+Tous microservices (producteurs/consommateurs d'événements), Admin
+Dashboard/API, systèmes d'audit/compliance.
+
+**4) Responsabilités**
+
+- Assurer la traçabilité complète (qui, quoi, quand, pourquoi) ;
+
+- Gérer les statuts système communs ;
+
+- Fournir des APIs de consultation d'historique.
+
+**5) Objectifs**
+
+Améliorer la traçabilité et réduire les coûts d'audit et
+d'investigation.
+
+**6) Fonctions clés**
+
+- Enregistrement des changements (bulk/stream), restitution
+  d'historiques par entité/période ;
+
+- Gestion des statuts et métriques transversales.
+
+**7) Architecture & technologies**
+
+- API REST (NestJS/Node.js), PostgreSQL dédié, TypeORM (migrations),
+  RabbitMQ pour événements.
+
+- Observabilité : Prometheus, OpenTelemetry/Jaeger. Sécurité et
+  rate‑limiting
+
+## Microservice Gestion de Stock
+
+**Nom du microservice** : StockService\
+**Domaine fonctionnel** : Gestion des stocks et des dépôts dans le SEG,
+incluant le suivi des articles, les mouvements de stock
+(entrées/sorties/transferts), les inventaires et la mise à disposition
+des données pour les autres microservices.
+
+**Acteurs concernés**
+
+- Importateur ;
+
+- Exportateur ;
+
+- Transitaire ;
+
+- Assureur ;
+
+- Banque.
+
+**Responsabilités**
+
+- **Métier** : Direction Commerciale, d'Exploitation et du Marketing
+  (DCEM)
+
+- **Technique** : Direction des Systèmes d'Information (DSI)
+
+### Objectifs
+
+- Permettre la soumission d'une demande de service via un formulaire.
+
+- Vérifier la disponibilité automatique des produits / services
+  demandés.
+
+- Générer une proforma si le service est disponible.
+
+- Offrir au demandeur la possibilité de valider sa souscription.
+
+- Assurer un suivi en temps réel des stocks par article et par dépôt.
+
+- Gérer les mouvements de stock : entrées, sorties, transferts.
+
+- Permettre la réalisation d'inventaires périodiques et la
+  régularisation des écarts.
+
+<!-- -->
+
+- Définir des seuils d'alerte (rupture / surstock).
+
+- Faciliter l'intégration avec la facturation et les statistiques.
+
+- Sécuriser et tracer l'ensemble des opérations.
+
+### Fonctions clés
+
+- Soumission de demande : formulaire en ligne, validation des champs.
+
+- Vérification automatique : disponibilité du produit/service dans le
+  StockService.
+
+- Proforma : génération automatique d'une proforma avec détails et
+  conditions.
+
+- Validation de souscription : confirmation de l'intention d'achat par
+  le client.
+
+<!-- -->
+
+- **Gestion des articles** : création, mise à jour, catégorisation,
+  unité de mesure.
+
+- **Mouvements de stock** : enregistrement des entrées (achats,
+  retours), sorties (ventes, consommations, transferts) et transferts
+  inter-dépôts.
+
+- **Inventaires** : planification, saisie des stocks réels, calcul des
+  écarts et régularisation.
+
+- **Suivi en temps réel** : niveau de stock par article/dépôt, état des
+  seuils d'alerte.
+
+- **Tableaux de bord & Reporting** : articles en rupture, rotation des
+  stocks, surstocks.
+
+- **Exports** : génération de rapports en Excel / PDF.
+
+- **Journalisation & audit** : traçabilité complète de toutes les
+  opérations de stock.
+
+### Technologies utilisées
+
+**Backend :**
+
+- Langage / Framework : .NET 8 / ASP.NET Core Web API ;
+
+- ORM / Accès données : Entity Framework Core ;
+
+- Base de données : SQL Server (cluster HA, réplication) ;
+
+- Architecture : Clean Architecture + microservices (communication par
+  RabbitMQ, CQRS/DDD) ;
+
+##  Fonction de CRM
+
+La fonction CRM permet de centraliser et visualiser les statistiques des
+clients, en fonction de leurs activités et opérations, afin de faciliter
+le suivi et l'analyse par le service commercial.
+
+### Acteurs
+
+- **Administrateur GUOT** : accès complet aux statistiques et aux
+  exports, consultation des tableaux et graphiques.
+
+- **Microservices**
+
+### Responsabilités
+
+- **Métier** : Direction Commerciale, d'Exploitation et du Marketing
+  (DCEM)
+
+- **Technique** : Direction des Systèmes d'Information (DSI)
+
+### Objectifs
+
+- Consolider et exploiter les données issues des microservices
+  **Opérations**, **Facturation**, **Produits/Services **;
+
+- Suivre le **cycle de vie des clients** : nouveaux, actifs, inactifs,
+  perdus ;
+
+- Fournir des **classements (Top 10)** et indicateurs clés par activité,
+  type d'opération, volume et CA ;
+
+- Mettre à disposition des **tableaux de bord interactifs** et des
+  exports (Excel / PDF) ;
+
+- Remplacer le suivi manuel sous Excel par un outil automatisé et
+  fiable.
+
+### Fonctions clés
+
+- **Indicateurs** : chiffre d'affaires total, volume d'opérations,
+  croissance, panier moyen ;
+
+- **Segmentation clients** : par activité, type d'opération,
+  produits/services ;
+
+- **Classements** : Top 10 clients (par CA, volume, fréquence) ;
+
+- **Cycle de vie** : détection automatique des nouveaux, actifs,
+  inactifs et perdus ;
+
+- **Visualisation** : histogrammes, courbes de tendance, diagrammes
+  circulaires ;
+
+- **Filtres** : période, activité, type d'opération, produit/service ;
+
+- **Exports** : rapports et graphiques en Excel / PDF ;
+
+- **Journalisation et audit** : traçabilité complète des consultations
+  et exports.
+
+### Technologies utilisées 
+
+- Angular,
+
+## Client (frontend) :
+
+Le frontend du futur système électronique **GUOT** sera développé avec
+**Angular**, afin de proposer une interface moderne, ergonomique et
+maintenable. Cette couche applicative mettra l'accent sur la
+performance, l'accessibilité et l'expérience utilisateur, selon les axes
+suivants :
+
+- **Expérience utilisateur (UX) :** une navigation fluide et
+  ergonomique, garantissant une interface intuitive et adaptée à tous
+  les profils d'utilisateurs.
+
+- **Normes d'accessibilité :** respect des recommandations **WCAG (Web
+  Content Accessibility Guidelines)** pour assurer une accessibilité
+  universelle (navigation au clavier, compatibilité avec lecteurs
+  d'écran, contrastes de couleurs, etc.).
+
+- **Responsive design :** adaptation automatique de l'interface aux
+  différents terminaux (**ordinateurs, tablettes, smartphones**) afin
+  d'assurer une expérience homogène et optimale.
+
+- **Tableaux de bord interactifs :** mise à disposition de dashboards
+  dynamiques intégrant des graphiques interactifs, des filtres avancés
+  et des classements personnalisés.
+
+- **Visualisation des données :** intégration de librairies de charting
+  (**Chart.js, Recharts ou équivalentes**) pour offrir une
+  représentation claire, interactive et adaptée aux besoins
+  décisionnels.
+
+Ce choix de conception s'inscrit pleinement dans la logique de
+l'**architecture technique cible**, où Angular constitue le socle
+frontend, tout en laissant la possibilité d'évoluer vers un modèle
+**microfrontend** afin d'accompagner la modularité et la croissance
+future du système.
+
+# 4. Infrastructure et Déploiement
+
+## Configuration d\'Infrastructure et Outillage
+
+L\'infrastructure cible repose sur un cloud privé OpenStack pour
+déployer et exploiter les microservices du SEG dans un environnement
+sécurisé, évolutif et résilient.
+
+- **Orchestration :** Kubernetes pour l\'orchestration des workloads
+  conteneurisés (Docker) ;
+
+- **CI/CD :** GitLab CI/CD on-premise pour l\'automatisation du cycle de
+  vie applicatif
+
+- **Systèmes d\'exploitation :** Ubuntu Server (version stable) pour
+  services applicatifs ; Windows Server pour besoins spécifiques ;
+
+- **Capacités matérielles :** Ressources redondantes (CPU, RAM, stockage
+  SAN/NAS) avec haute disponibilité ;
+
+- **Disponibilité :** Architecture haute disponibilité (HA) et
+  répartition de charge.
+
+Cette infrastructure fournit le socle technique aligné sur les exigences
+de sécurité, performance et résilience du SEG, tout en permettant
+l\'exploitation et la maintenance efficientes des services dans un
+environnement maîtrisé.
+
+## 4.2. Infrastructure Matérielle, Logicielle et Gestion des Licences
+
+Cette section décrit les équipements physiques, les composants logiciels
+systèmes et le modèle de licences nécessaires au support de la
+plateforme d\'exécution (Kubernetes, OpenStack).
+
+### 4.2.1. Serveurs et matériels
+
+- **Serveurs physiques** : Ferme de serveurs récents (Dell, HPE ou
+  équivalent)
+
+- **Stockage** : Solution SAN/NAS avec contrôleurs redondants
+
+- **Alimentation** : Systèmes UPS (onduleurs)
+
+###  4.2.2. Réseau et Connectivité
+
+- **Connectivité** : Commutateurs de niveau 3 avec des fonctionnalités
+  avancées pour la connexion entre les serveurs et autres équipements
+  réseaux par les câbles fibres optiques.
+
+### 4.2.3. Logiciels et Licences
+
+- **Virtualisation** : infrastructure de ce projet sera virtualisée avec
+  VMware vSphere pour sa stabilité, son administration flexible avec les
+  fonctionnalités de migration à chaud.
+
+- **Bases de données** : PostgreSQL, SQL Server Enterprise, Mysql,
+  MongoDB Enterprise.
+
+- **Gestion des licences** :
+
+<!-- -->
+
+- Licences SQL Server Entreprise ;
+
+- Jira : Plateforme de gestion et de suivi du projet ;
+
+- Lience visual studio Entreprise ;
+
+- Veam Backup ;
+
+- RedGate pour la gestion et la maintenance ;
+
+- Visual Paradigm, pour la conception ;
+
+- Licences Windows Server ;
+
+- Licence GitLab EE Chaîne CI/CD avec gestion des pipelines
+
+<!-- -->
+
+- **Systèmes d\'exploitation** : Ubuntu Server LTS et Windows Server
+  Entreprise.
+
+### **4.2.4. Maintenance et supports**
+
+- **Contrats de service** : Support technique 24/7 pour équipements
+  critiques
+
+- **Mises à jour** : Abonnements aux correctifs de sécurité
+
+- **Garanties** : Extension de garantie matérielle sur 5 ans
+
+- **Formation** : Accès aux plateformes de formation des éditeurs
+
+**Justification** : Cette infrastructure constitue le socle physique et
+légal nécessaire au déploiement de la plateforme, assurant conformité
+juridique, optimisation des coûts et continuité de service exigée par le
+SEG.
+
+## 4.3 **Stratégie des Environnements de Déploiement**
+
+La robustesse du cycle de développement et la fiabilité des déploiements
+sont assurées par une organisation en quatre environnements distincts.
+Cette séparation stricte permet d\'isoler les phases de construction, de
+validation et d\'exploitation, garantissant ainsi la qualité du système
+tout en maîtrisant les risques opérationnels.
+
+Le tableau suivant détaille le rôle et les caractéristiques de chaque
+environnement :
+
+  -------------------------------------------------------------------------
+  Environnement   Usage principal         Particularités
+  --------------- ----------------------- ---------------------------------
+  DEV             Développement et tests  • Environnements isolés par
+                  unitaires               fonctionnalité\
+                                          • Données de test standardisées
+                                          et reproductibles\
+                                          • Accès libre pour les
+                                          développeurs\
+                                          • Recréation fréquente à partir
+                                          de seeds
+
+  TEST            Intégration continue et • Tests automatisés
+                  validation              d\'intégration entre
+                                          microservices\
+                                          • Jeux de données anonymisés
+                                          respectant la RGPD\
+                                          • Validation des contrats d\'API
+                                          et des schémas\
+                                          • Environnement stabilisé pour la
+                                          recette
+
+  PRÉPROD         Validation avancée      • Configuration strictement
+                  préproduction           identique à la production\
+                                          • Tests de performance (load,
+                                          stress)\
+                                          • Validation sécurité (pentests,
+                                          scans)\
+                                          • Tests de procédures de
+                                          déploiement et de rollback
+
+  PROD            Exploitation en         • Données réelles et transactions
+                  conditions réelles      utilisateurs\
+                                          • Hautement disponible avec SLA
+                                          contraignant\
+                                          • Supervision avancée et alerte
+                                          24/7
+  -------------------------------------------------------------------------
+
+  : Tableau 4 : Rôle et les caractéristiques de chaque environnement
+
+# 5. Plan de migration des Données
+
+La migration des données vers le nouveau SEG suivra une approche
+progressive et maîtrisée, permettant une transition en douceur depuis le
+système historique vers la nouvelle architecture tout en garantissant
+l\'intégrité des données et la continuité du service.
+
+## 5.1 Stratégie de Migration des Données
+
+La migration vers le nouveau SEG suit une approche hybride pour garantir
+l\'intégrité des données et la continuité du service :
+
+- Migration initiale des données de référence : Transfert unique du
+  référentiel et données maîtres via des processus ETL contrôlés ;
+
+- Période de coexistence contrôlée :
+
+<!-- -->
+
+- Les nouveaux dossiers sont exclusivement créés et traités dans le
+  nouveau SEG ;
+
+- Les dossiers historiques en cours (notamment ceux en attente de
+  signature partenaire) restent dans le système legacy pour
+  finalisation ;
+
+- Le nouveau SEG bénéficie d\'un accès en lecture seule aux dossiers
+  legacy pour consultation et suivi ;
+
+<!-- -->
+
+- Maintien de la traçabilité : Conservation des identifiants originaux
+  avec un mapping vers les nouveaux GUID pour audit.
+
+## 5.2 Périmètre de Migration
+
+  ------------------------------------------------------------------------------
+  Type de données      Statut         Destination   Méthode   Accès
+  -------------------- -------------- ------------- --------- ------------------
+  Référentiels (pays,  Migration      Nouveau SEG   ETL       Lecture/écriture
+  devises, Position    complète                               
+  tarifaire, taux,                                            
+  Ports, aéroports,                                           
+  fleuves, routes,                                            
+  tronçons,                                                   
+  Départements,                                               
+  Incoterms, unité                                            
+  statistique, etc.)                                          
+
+  Données              Migration      Nouveau SEG   ETL       Lecture/écriture
+  d\'enrôlement        complète                               
+
+  Dossiers en attente  Conservation   Legacy        Accès     Lecture seule
+  de signature                                      direct    (SEG) + Écriture
+                                                              (Legacy)
+  ------------------------------------------------------------------------------
+
+  : Tableau 5 : Périmètre de migration
+
+## 5.3 Processus Technique de Migration
+
+**Extraction** :
+
+- Scripts SQL contrôlés avec logging détaillé ;
+
+- Extraction par lots avec points de reprise.
+
+**Transformation** :
+
+- Conversion des formats et normalisation selon le nouveau modèle ;
+
+- Gestion de l\'incompatibilité des schémas d\'identifiants (Entiers →
+  GUID) ;
+
+- **Chargement** : Insertion dans les bases cibles avec validation
+  d\'intégrité.
+
+**Validation** :
+
+- Vérification volumétrique des données ;
+
+- Réconciliation basée sur les attributs métier uniques ;
+
+- Validation par échantillonnage.
+
+Cette approche permet une transition maîtrisée vers le nouveau système
+tout en maintenant la continuité opérationnelle pour les dossiers en
+cours, particulièrement ceux en attente de signature partenaire qui
+nécessitent une gestion spécifique.
+
+## 5.5 Évolutivité et modularité
+
+L'architecture de la future plateforme électronique GUOT sera conçue
+pour être à la fois modulaire et évolutive, s\'appuyant sur des Bounded
+Contexts bien définis, elle assure une séparation claire des domaines
+métier et prévient la formation d\'un nouveau monolithe.
+
+**Stratégies d\'Évolutivité :**
+
+  -----------------------------------------------------------------------
+  Principe      Mise en œuvre           Avantages
+  ------------- ----------------------- ---------------------------------
+  Bounded       Découpage par domaine   •Isolation des changements\
+  Contexts      métier avec API dédiées •Équipes autonomes\
+                                        •Maintenance simplifiée
+
+  Feature       Système de flags        •Activation progressive de
+  Toggles       feature pour activation fonctionnalités pour un
+                contrôlée               déploiement incrémental.\
+                                        • Rollback instantané
+
+  Scalabilité   Autoscaling par service •Optimisation des coûts\
+  Ciblée        basé sur les métriques  •Performance adaptative\
+                                        • Résilience accrue
+
+  Extension     Ajout de nouveaux       •Évolutivité horizontale\
+  Modulaire     services via API        •Compatibilité ascendante\
+                versionnées             • Intégration simplifiée
+  -----------------------------------------------------------------------
+
+  : Tableau 6 : Stratégies d\'évolutivité
+
+**Implémentation Technique :**
+
+- **API Gateway** : Routage et versionnement des APIs ;
+
+- **Service Discovery** : Enregistrement dynamique des nouveaux
+  services ;
+
+- **Contract First** : Définition des interfaces en amont du
+  développement ;
+
+- **Monitoring** : Métriques d\'utilisation par service pour décision
+  d\'évolution.
+
+# 6. Stratégies de tests et critères d\'acceptation
+
+## 6.1 Stratégies de Tests
+
+La qualité du système sera assurée par une stratégie de tests couvrant
+l'ensemble du cycle de vie applicatif. Les tests seront organisés par
+niveaux complémentaires, permettant de vérifier la robustesse, la
+performance, la sécurité et la conformité aux exigences métiers.
+
+  -----------------------------------------------------------------------
+  Type de Test     Objectif Principal          Méthode Clé / Métrique
+  ---------------- --------------------------- --------------------------
+  Unitaires        Fiabilité interne des       Couverture ≥ 80%
+                   services                    
+
+  Contrat          Compatibilité des           Approche Consumer-Driven
+                   interfaces (REST/Events)    
+
+  Intégration &    Validation des parcours     Scénarios prioritaires
+  E2E              métiers critiques           (ex: DI → Paiement)
+
+  Performance &    Robustesse et disponibilité Tests de charge, Chaos
+  Chaos            sous charge                 Engineering
+
+  Sécurité         Détection des               Analyses SAST/DAST,
+                   vulnérabilités              Pentests
+
+  Régression       Prévention des régressions  Automatisés sur chaque
+                                               Pull Request
+  -----------------------------------------------------------------------
+
+  : Tableau 7 : Stratégies de tests
+
+## 6.2 Critères d'acceptation
+
+Les critères d\'acceptation définissent les conditions minimales pour
+qu\'une fonctionnalité ou un lot soit considéré comme validé et
+déployable en production.
+
+**Exigences Fonctionnelles**
+
+- Validation par scénarios Gherkin/BDD alignés avec le Cahier des
+  Charges Fonctionnel ;
+
+- Respect des règles métiers spécifiques (DI régime spécial ASI,
+  TI, ...).
+
+**Exigences Techniques**
+
+- Seuils de performance et disponibilité respectés ;
+
+- Aucune vulnérabilité High ou Critical ouverte en production ;
+
+- Conformité RGPD et ISO 27001 vérifiée.
+
+## 6.3 Automatisation et CI/CD
+
+L\'industrialisation des déploiements repose sur des pipelines CI/CD
+GitLab automatisés, intégrant l\'ensemble du cycle de vie applicatif.
+
+**Pipeline d\'intégration**
+
+- Build → tests → analyses de sécurité → déploiement progressif ;
+
+- Exécution automatique sur chaque commit ;
+
+- Gates de qualité : couverture de code, linting, scans de sécurité.
+
+**Stratégies de déploiement**
+
+- Blue/green et canary releases pour limitation des risques ;
+
+- Rollback automatique en cas d\'échec ;
+
+- Migrations de base de données versionnées.
+
+**Gouvernance des artefacts**
+
+- Charts et manifestes versionnés ;
+
+- Releases immuables pour traçabilité complète ;
+
+- SBOM (Software Bill of Materials) généré automatiquement
+
+**Justification** : Cette approche garantit la rapidité, la traçabilité
+et la fiabilité des mises en production tout en maintenant les standards
+de qualité et de sécurité exigés par le projet.
+
+# 7. Planification technique et phasage
+
+## 7.1 Phasage et jalons techniques
+
+Le déploiement du SEG suit un phasage incrémental aligné avec la
+méthodologie afin de limiter les risques et de garantir une transition
+progressive. Chaque phase s'achève par un jalon technique validé,
+conditionnant le passage à l'étape suivante.
+
+  -----------------------------------------------------------------------
+  Phase                Objectif principal   Jalon
+  -------------------- -------------------- -----------------------------
+  Phase 1 : Socle      Mise en place CI/CD  J1 : socle opérationnel
+  technique            GitLab, OpenStack,   validé
+                       Kubernetes           
+
+  Phase 2 : Services   API Gateway,         J2 : services transverses
+  transverses          discovery service,   interopérables
+                       RabbitMQ, enrôlement 
+                       et référentiels      
+
+  Phase 3 : Sécurité   Intégration PKBOX,   J3 : socle sécurisé
+                       TLS/mTLS,            
+                       certificats          
+
+  Phase 4 : Domaines   Déclarations         J4 : processus métiers en
+  prioritaires         (DI/DE), transport   pilote
+                       (TI /TE), assurance  
+                       (AFI), certificats   
+                       (CO),                
+
+  Phase 5 : Extensions Facturation,         J5 : transactions
+  fonctionnelles       Paiement,            commerciales complètes et
+                       notifications et     communication
+                       communication        
+
+  Phase 6 : Migration  Migration et bascule J6 : migration achevée
+  et généralisation    progressive du       
+                       système legacy vers  
+                       le nouveau système   
+
+  Phase 7 :            Serilog,             J7 : observabilité
+  Observabilité &      OpenTelemetry,       opérationnelle
+  monitoring           Prometheus, Grafana, 
+                       Loki, Tempo, SOC     
+
+  Phase 8: CRM &       CRM intégré, gestion J8 : couverture fonctionnelle
+  Reporting, gestion   stock/services       étendue
+  de stock                                  
+  -----------------------------------------------------------------------
+
+  : Tableau 8 : Phasage et jalons techniques
+
+Cette phase permet une livraison progressive des fonctionnalités, une
+réduction des risques techniques, et une meilleure maîtrise des délais.
+L\'approche incrémentale assure une valeur métier délivrée rapidement
+tout en maintenant la cohérence technique globale.
+
+La planification respecte les principes DevOps avec des livraisons
+fréquentes et des retours rapides, tout en alignant les priorités
+techniques avec les impératifs métier. Chaque jalon représente un point
+de validation critique pour maintenir la qualité et la cohérence de
+l\'architecture.
+
+## 7.2 Répartition détaillée des lots fonctionnels
+
+La répartition des livrables en lots vise à assurer une mise en œuvre
+progressive, tout en respectant les contraintes techniques, de sécurité
+et d'intégration. Chaque lot est conçu pour être **autonome**,
+déployable sur l'infrastructure prévue, et testé indépendamment avant
+intégration.
+
++------------------+----------------------+------------------+----------------+
+| Lot              | Livrables techniques | Dépendances      | Durée          |
++==================+======================+==================+================+
+| Lot 0 :          | Infrastructure, plus | Finance          | 4 Mois (M1-M4) |
+| Infrastructure   | environnement de     |                  |                |
+|                  | développement, test, |                  |                |
+|                  | production           |                  |                |
++------------------+----------------------+------------------+----------------+
+| Lot 1 : Gestion  | Module               | Prérequis pour   | 3 mois (M5-M8) |
+| des utilisateurs | Authentification/    | tous les autres  |                |
+| et               | Autorisation ;       | lots.            |                |
+| authentification | Module Gestion       |                  |                |
+|                  | utilisateurs         |                  |                |
++------------------+----------------------+------------------+----------------+
+| Lot 2 : Gestion  | Module Enrôlement.   | Utilise le       | 1 mois (M9)    |
+| de l'enrôlement  |                      | module           |                |
+|                  |                      | Authentification |                |
+|                  |                      | du Lot 1         |                |
++------------------+----------------------+------------------+----------------+
+| Lot 4 : Gestion  | Module Inscription   |                  | 1 mois (M10)   |
+| de l'inscription | (formulaires         |                  |                |
+| en ligne         | clients,             |                  |                |
+| (clients)        | vérification         |                  |                |
+|                  | captcha).            |                  |                |
+|                  |                      |                  |                |
+|                  | Module Ajout         |                  |                |
+|                  | utilisateur (API     |                  |                |
+|                  | interne pour comptes |                  |                |
+|                  | multiples).          |                  |                |
++------------------+----------------------+------------------+----------------+
+| Lot 3 : Gestion  | Module Paiement (API | Authentification | 2mois(M11-M12) |
+| des paiements et | intégrée aux         | (Lot 1),         |                |
+| encaissements    | passerelles          | Enrôlement (Lot  |                |
+|                  | bancaires et mobile  | 2).              |                |
+|                  | money).              |                  |                |
+|                  |                      |                  |                |
+|                  | Module Encaissement  |                  |                |
+|                  | (gestion manuelle +  |                  |                |
+|                  | reporting).          |                  |                |
++------------------+----------------------+------------------+----------------+
+| Lot 5 :          | Module Déclaration   | Authentification | **Durée** : 3  |
+| Déclarations     | importation.         | (Lot 1).         | mois (M13-M15) |
+| import/export    |                      |                  |                |
+|                  | Module Déclaration   |                  |                |
+|                  | exportation.         |                  |                |
++------------------+----------------------+------------------+----------------+
+| Lot 6 : Gestion  | Module Assurance     | Authentification | **Durée** : 2  |
+| des assurances   | importation          | (Lot 1).         | mois (M16-M17) |
+| facultés         | (workflow avec les   |                  |                |
+|                  | compagnies           |                  |                |
+|                  | d'assurance).        |                  |                |
++------------------+----------------------+------------------+----------------+
+| Lot 7 : Gestion  | Module Transport     | Authentification | **Durée** : 3  |
+| des transports   | (maritime, aérien,   | (Lot 1).         | mois (M18-M21) |
+| import/export    | terrestre, fluvial). |                  |                |
++------------------+----------------------+------------------+----------------+
+| Lot 8 :          | Module Amendement    | Authentification | **Durée** : 2  |
+| Amendements des  | (workflow de         | (Lot 1).         | mois (M22-M24) |
+| déclarations     | correction et        |                  |                |
+|                  | validation).         |                  |                |
++------------------+----------------------+------------------+----------------+
+| Lot 9 : Gestion  | Module Certificat    | Authentification | 2 mois         |
+| des certificats  | d'origine            | (Lot 1).         | (M25-M26)      |
+| d'origine        | (dématérialisation + |                  |                |
+|                  | signature            |                  |                |
+|                  | électronique).       |                  |                |
++------------------+----------------------+------------------+----------------+
+| Lot 10 : Gestion | Module Stock         | Authentification | 1 mois (M27)   |
+| du stock et      | produits/services.   | (Lot 1).         |                |
+| souscriptions    |                      |                  |                |
+|                  | Module               |                  |                |
+|                  | Souscriptions.       |                  |                |
++------------------+----------------------+------------------+----------------+
+| Lot 11 : Gestion | Module Facturation   | Authentification | 3 mois         |
+| de la            | (calcul TVA,         | (Lot 1).         | (M28-M31)      |
+| facturation      | génération factures  |                  |                |
+|                  | électroniques).      |                  |                |
++------------------+----------------------+------------------+----------------+
+| Lot 12 : Autres  | Modules              | Authentification | 6 mois         |
+| fonctionnalités  | complémentaires      | (Lot 1).         | (M32-M38)      |
+|                  | (rapports BI,        |                  |                |
+|                  | tableaux de bord).   |                  |                |
++------------------+----------------------+------------------+----------------+
+
+: Tableau 9 : Répartition détaillée des lots fonctionnels
+
+## 7.3 Approche méthodologique (Agile Scrum)
+
+Le projet de refonte du SEG sera conduit selon une **approche Agile
+Scrum**, adaptée aux impératifs techniques et aux enjeux métiers.\
+Cette méthodologie favorise la **livraison progressive**,
+l'**adaptabilité** et l'**implication continue des parties prenantes**.
+
+**Principes Fondamentaux :**
+
+- **Livraison progressive :** découpage en microservices autonomes et
+  livraison par lots fonctionnels prioritaires (MVPs) ;
+
+- **Itérations courtes :** sprints de 3 semaines avec cérémonies Scrum
+  strictes (planning, daily, review, retrospective) ;
+
+- **Implication continue :** présence d'un Product Owner dédié, garant
+  de la vision produit et du backlog ;
+
+- **Adaptabilité :** réévaluation des priorités et ajustement de la
+  roadmap à chaque sprint.
+
+**Équipe et rôles**
+
+- **Product Owner :** représentant métier, responsable du backlog et des
+  priorités ;
+
+- **Scrum Master :** facilitateur, garant de l'application de Scrum et
+  de la fluidité des processus ;
+
+- **Architecte technique :** responsable des décisions d'architecture et
+  de la cohérence technique globale ;
+
+- **Équipe de développement :** composée de développeurs, QA, DevOps et
+  DBA, organisée en squads pluridisciplinaires.
+
+### 7.3.1 Phasage méthodologique du projet
+
+Le phasage méthodologique décrit les **grandes étapes de déroulement du
+projet** selon les principes Agile Scrum.\
+Chaque phase correspond à un jalon organisationnel majeur, garantissant
+la **progression maîtrisée** du projet depuis la conception jusqu'à la
+mise en production et la pérennisation.
+
+- **Phase 1 - Conception et Initialisation (Sprint 0)**
+
+  - Ateliers de conception collaboratifs avec les utilisateurs clés ;
+
+  - Modélisation technique (MCD/MPD, diagrammes d\'architecture) ;
+
+  - Définition des critères DoR (Definition of Ready) et DoD (Definition
+    of Done) ;
+
+  - Cadrage et validation des spécifications techniques et
+    fonctionnelles.
+
+- **Phase 2 - Développement Incrémental**
+
+  - Développement par microservices selon la roadmap priorisée ;
+
+  - Intégration Continue/Déploiement Continu ;
+
+  - Build et tests automatisés à chaque commit ;
+
+  - Analyses de qualité et sécurité automatisées ;
+
+  - Déploiement automatique sur les environnements de développement.
+
+- **Phase 3 - Validation et Qualification**
+
+  - Tests unitaires et d\'intégration (couverture ≥ 80%) ;
+
+  - Tests de non-régression automatisés ;
+
+  - Tests de performance et de charge (validation des SLA) ;
+
+  - Audits de sécurité et tests d\'intrusion ;
+
+  - Recette utilisateur et homologation finale.
+
+- **Phase 4 - Mise en Production**
+
+  - Stratégie de déploiement Canary Release ;
+
+  - Plan de Mise en Production détaillé avec procédures de rollback ;
+
+  - Surveillance renforcée pendant 72 heures post-déploiement.
+
+- **Phase 5 - Transfert et Pérennisation**
+
+  - Formation des équipes internes sur les nouvelles technologies ;
+
+  - Livraison de la documentation opérationnelle complète ;
+
+  - Clôture du projet et passage en mode maintenance.
+
+## 7.4 Estimation des charges et ressources
+
+L\'estimation des charges et des ressources constitue une étape
+essentielle pour garantir la faisabilité technique et organisationnelle
+du projet. Cette estimation s\'appuie sur une méthodologie agile adaptée
+à la refonte du SEG, avec des équipes organisées en squads de 2 à 5
+personnes travaillant en sprints de trois semaines.
+
++------------------------+-----------+----------------+----------------------+
+| Domaine / Microservice | Catégorie | Charge estimée | Équipe type          |
+|                        |           | (j.h)          |                      |
++========================+===========+================+======================+
+| Services Core Métier   |           |                |                      |
++------------------------+-----------+----------------+----------------------+
+| DeclarationService     | Critique  | 160-180        | 2-3 Dev, 1 QA, 1     |
+|                        |           |                | DevOps, 1 DBA        |
++------------------------+-----------+----------------+----------------------+
+| TransportService       | Critique  | 160-180        | 2 Dev, 1 QA, 1       |
+|                        |           |                | DevOps, 1 DBA        |
++------------------------+-----------+----------------+----------------------+
+| Services Spécialisés   |           |                |                      |
++------------------------+-----------+----------------+----------------------+
+| Référentiel            | Standard  | 70-90          | 2 Dev, 1 QA, 1 DBA   |
++------------------------+-----------+----------------+----------------------+
+| Assurance              | Standard  | 100-120        | 2 Dev, 1 QA, 1       |
+|                        |           |                | DevOps               |
++------------------------+-----------+----------------+----------------------+
+| Certificat d\'origine  | Standard  | 100-120        | 2 Dev, 1 QA, 1 DBA   |
++------------------------+-----------+----------------+----------------------+
+| Facturation            | Majeur    | 160-180        | 2-3 Dev, 1 QA, 1     |
+|                        |           |                | DevOps, 1 DBA        |
++------------------------+-----------+----------------+----------------------+
+| Services Techniques    |           |                |                      |
++------------------------+-----------+----------------+----------------------+
+| Authentification       | Majeur    | 160-180        | 2 Dev, 1 Tech Lead,  |
+|                        |           |                | 1 DevOps             |
++------------------------+-----------+----------------+----------------------+
+| Paiement               | Majeur    | 150-190        | 3 Dev, 1 QA, 1       |
+|                        |           |                | DevOps               |
++------------------------+-----------+----------------+----------------------+
+| Notification           | Standard  | 60-90          | 1-2 Dev, 1 QA, 1 DBA |
++------------------------+-----------+----------------+----------------------+
+| Recherche              | Léger     | 30-50          | 1-2 Dev, 1 QA        |
++------------------------+-----------+----------------+----------------------+
+| API Gateway            | Majeur    | 120-160        | 3 Dev, 1 Tech Lead,  |
+|                        |           |                | 1 QA                 |
++------------------------+-----------+----------------+----------------------+
+| Services Support       |           |                |                      |
++------------------------+-----------+----------------+----------------------+
+| Documents              | Standard  | 50-70          | 1-2 Dev, 1 QA        |
++------------------------+-----------+----------------+----------------------+
+| Visas                  | Standard  | 50-70          | 1-2 Dev, 1 QA, 1 DBA |
++------------------------+-----------+----------------+----------------------+
+| Gestion du stock       | Standard  | 60-80          | 2 Dev, 1 QA, 1 DBA   |
++------------------------+-----------+----------------+----------------------+
+| Reporting/Statistiques | Standard  |   --           | 2 Dev, 1 QA, 1 1 DBA |
+|                        |           |                |                      |
+|                        |           |   --           |                      |
+|                        |           |                |                      |
+|                        |           |   ------------ |                      |
+|                        |           |   **90-110**   |                      |
+|                        |           |   ------------ |                      |
+|                        |           |                |                      |
+|                        |           |   ------------ |                      |
++------------------------+-----------+----------------+----------------------+
+
+: Tableau 10 : Estimation des charges et ressources
+
+**Méthodologie d\'estimation**
+
+- Charges évaluées en jours-hommes avec marge de sécurité de 10 à 20% ;
+
+- Catégorisation basée sur la criticité métier et la complexité
+  technique ;
+
+- Estimation révisée trimestriellement en fonction de l\'avancement
+  réel ;
+
+- Prise en compte des dépendances inter-équipes et des contraintes
+  d\'intégration.
+
+**Planification des ressources**
+
+- Formation continue prévue pour les technologies émergentes ;
+
+- Budget formation intégré à l\'enveloppe globale du projet ;
+
+- Recours possible à des experts externes pour les technologies
+  spécialisées.
+
+Cette estimation permet d\'anticiper les efforts nécessaires par domaine
+fonctionnel et de planifier efficacement l\'allocation des équipes. La
+méthodologie agile avec marge de sécurité permet de s\'adapter aux aléas
+du projet tout en maintenant une vision réaliste des charges et des
+délais.
+
+# 8. Risques techniques et plans de contingence
+
+## 8.1 Identification des risques 
+
+  ----------------------------------------------------------------------------------
+  ID      Risque                 Prob.   Impact   Signal d'alerte     Propriétaire
+  ------- ---------------------- ------- -------- ------------------- --------------
+  R-01    **Retards ou           M       **H**    Docs API non        Architecte
+          complexité                              disponibles, échec  Security
+          d\'intégration avec la                  des tests de preuve 
+          PKI (PKBOX)** - Risque                  de concept.         
+          de blocage pour                                             
+          l\'authentification                                         
+          mutuelle (mTLS) et la                                       
+          signature                                                   
+          électronique.                                               
+
+  R-02    **Mise en place et     H       **H**    Instabilité des     Lead DevOps
+          maîtrise de                             clusters, temps de  
+          l\'infrastructure                       réponse élevés,     
+          OpenStack &                             impossibilité de    
+          Kubernetes** - Courbe                   déployer.           
+          d\'apprentissage                                            
+          raide, erreurs de                                           
+          configuration                                               
+          entraînant des                                              
+          instabilités.                                               
+
+  R-03    **Maîtrise             M       **H**    Builds \> 15 min,   Lead DevOps
+          insuffisante de la                      échecs récurrents   
+          chaîne CI/CD                            des déploiements en 
+          (GitLab)** - Pipelines                  TEST, manque de     
+          non fiables, builds                     reproductibilité.   
+          lents, échecs de                                            
+          déploiement                                                 
+          automatique.                                                
+
+  R-04    **Dépassement          M       **H**    Dépenses actuelles  Chef de Projet
+          budgétaire** - Dû à la                  \> 110% du budget   
+          complexité technique,                   prévu, besoin de    
+          aux besoins en                          ressources          
+          ressources non                          supplémentaires non 
+          anticipés.                              planifié.           
+
+  R-05    **Problèmes avec les   H       **H**    Absence de contrat  PO Métier /
+          opérateurs de paiement                  signé, sandbox      Intégration
+          mobile (USSD) et                        indisponible \> 1   
+          bancaires** -                           semaine,            
+          Spécifications floues,                  changements d\'API  
+          retards de livraison                    non communiqués.    
+          des APIs, instabilité                                       
+          des sandboxes.                                              
+  ----------------------------------------------------------------------------------
+
+  : Tableau 11 : Identification des risques
+
+## 8.2 Plans d'atténuation et de remédiation
+
+  -----------------------------------------------------------------------
+  ID          Plan d'Atténuation        Plan de Contingence (Solution de
+              (Prévention)              Rechange)
+  ----------- ------------------------- ---------------------------------
+  R-01        \- Organiser une **séance \- Recourir ponctuellement à un
+              de travail technique avec expert externe PKI en cas de
+              l'éditeur de la PKBOX**   blocage critique.
+              pour transfert de         
+              compétences. - Documenter 
+              les bonnes pratiques de   
+              configuration et          
+              d'intégration mTLS. -     
+              Former l'équipe aux       
+              mécanismes de la PKI.     
+
+  R-02        \- **Formation OpenStack  \- Déploiement provisoire sur VMs
+              & Kubernetes** pour les   classiques instable. -
+              DevOps. - Mise en place   Utilisation temporaire du
+              d'un **lab interne** pour portainer (non recommandé en
+              expérimenter sans         production).
+              risque. - Coaching par un 
+              expert externe pour les   
+              premiers déploiements.    
+
+  R-03        \- **Formation avancée    \- Déploiement manuel via scripts
+              GitLab CI/CD**            (Ansible, Docker Compose) jusqu'à
+              (conception de pipelines, stabilisation de la chaîne. -
+              runners, sécurité). -     Appui temporaire d'un prestataire
+              Documentation interne des spécialisé CI/CD. - Maintenir un
+              pipelines type. -         registre d'images stable pour
+              Pair-programming avec un  rollback rapide.
+              coach DevOps pour         
+              accélérer la montée en    
+              compétences.              
+
+  R-04        **S'assurer de la mise à  \- Prioriser les lots à forte
+              disposition effective du  valeur ajoutée pour livrer
+              budget dès le démarrage   rapidement de la valeur métier.\
+              du projet.**\             - Reporter ou geler les
+              - Mettre en place un      développements non critiques en
+              calendrier financier      cas de contrainte financière.\
+              aligné sur les phases     - Lancer une revue d'architecture
+              projet.\                  pour identifier des solutions
+              - Allouer une réserve     techniques moins coûteuses.
+              budgétaire (10--15%).     
+
+  R-05        \- **Séances techniques   \- Basculer temporairement sur un
+              avec les opérateurs       opérateur plus fiable. - Activer
+              bancaires et mobiles**    un canal de paiement alternatif
+              pour clarifier les        (CB, virement). - Prévoir un
+              spécifications. -         traitement manuel en cas de
+              Formation interne à       blocage prolongé.
+              l'utilisation des API     
+              mobile bancaires - Mise   
+              en place d'un suivi       
+              contractuel renforcé.     
+  -----------------------------------------------------------------------
+
+  : Tableau 12 : Plans d'atténuation et de remédiation
+
+**Méthodologie de gestion des risques :**
+
+- Revue trimestrielle des risques avec mise à jour des probabilités et
+  impacts ;
+
+- Tableau de bord de suivi des risques partagé avec toutes les parties
+  prenantes ;
+
+- Processus d\'escalade défini pour les risques de niveau critique ;
+
+- Intégration des enseignements tirés dans les pratiques de
+  l\'organisation.
+
+Cette approche proactive de gestion des risques permet d\'anticiper les
+problèmes potentiels et de préparer des plans d\'action appropriés. La
+combinaison de mesures préventives et de solutions de contournement
+assure la résilience du projet face aux aléas techniques et
+organisationnels.
+
+# 9. Budget technique
+
+La présente section détaille les principaux postes budgétaires
+nécessaires à la mise en œuvre technique du projet SEG. Elle inclut les
+licences logicielles, les outils de développement et d'intégration
+continue, ainsi que les équipements matériels (serveurs, stockage,
+commutateurs, onduleurs). Les montants annoncés sont des estimations
+susceptibles de varier en fonction des fluctuations des prix sur le
+marché.
+
++---------------+-------------------+---------------+---------------+---------------+---------------+
+| Poste         | Description       | Quantité      | Unité         | Coût unitaire | Coût total    |
+| budgétaire    |                   |               |               | (FCFA)        | (FCFA)        |
++:=============:+:=================:+:=============:+:=============:+:=============:+:=============:+
+| Formation des équipes internes (développement, sécurité)                                          |
++---------------+-------------------+---------------+---------------+---------------+---------------+
+| Formation     | Mise en place de  | 4             | Formation     | 2100000       | 8400000       |
+| OpenStack     | l\'infrastructure |               |               |               |               |
+|               | cloud privé       |               |               |               |               |
++---------------+-------------------+---------------+---------------+---------------+---------------+
+| Formation     | Mise en place     | 4             | Formation     | 2328648       | 9314592       |
+| devops et     | d\'un de          |               |               |               |               |
+| Kubernetes    | développement de  |               |               |               |               |
+|               | développement,    |               |               |               |               |
+|               | pipeline CI/CD    |               |               |               |               |
+|               | avec Gilab,       |               |               |               |               |
+|               | Kubernetes        |               |               |               |               |
++---------------+-------------------+---------------+---------------+---------------+---------------+
+| Formation     | KAFKA, Rabbitmq   | 10            | Formation     | 1650000       | 16500000      |
+| Messagerie et |                   |               |               |               |               |
+| evenement s   |                   |               |               |               |               |
++---------------+-------------------+---------------+---------------+---------------+---------------+
+| Formation     | Intégration de la | 3             | Formation     | 2300000       | 6900000       |
+| integration   | signature         |               |               |               |               |
+| PKI (Intensi) | électronique à    |               |               |               |               |
+|               | une application   |               |               |               |               |
+|               | métier            |               |               |               |               |
++---------------+-------------------+---------------+---------------+---------------+---------------+
+| Formation     | Conduite d\'un    | 8             | Formation     | 1575000       | 12600000      |
+| Gestion de    | projet            |               |               |               |               |
+| projet        | Informatique avec |               |               |               |               |
+|               | la métode         |               |               |               |               |
+|               | Agile/Scrum       |               |               |               |               |
++---------------+-------------------+---------------+---------------+---------------+---------------+
+|               | Sous total        |               |               |               | 53714592      |
++---------------+-------------------+---------------+---------------+---------------+---------------+
+| Acquisition d'outils logiciels et plateformes (IDE, gestion de version, DevOps)                   |
++---------------+-------------------+---------------+---------------+---------------+---------------+
+| Licences SQL  | Base de données   | 1             | Volume        | 9 000 000     | 9 000 000     |
+| Server        | relationnelle     |               |               |               |               |
+| Entreprise    | pour              |               |               |               |               |
+|               | microservices     |               |               |               |               |
+|               | critiques         |               |               |               |               |
++---------------+-------------------+---------------+---------------+---------------+---------------+
+| Plateforme    | Plateforme de     | 25            | Licence       | 131 000       | 3 275 000     |
+| Jira          | gestion et de     |               |               |               |               |
+|               | suivi du projet   |               |               |               |               |
++---------------+-------------------+---------------+---------------+---------------+---------------+
+| Visual Studio | Lience visual     | 10            | Licence       | 169 895       | 1 698 950     |
+|               | studio Entreprise |               |               |               |               |
++---------------+-------------------+---------------+---------------+---------------+---------------+
+| Veam Backup   | Veam Backup       | 1             | Licence       | 6 000 000     | 6 000 000     |
++---------------+-------------------+---------------+---------------+---------------+---------------+
+| RedGate       | RedGate pour la   | 1             | Licence       | 2 625 000     | 2 625 000     |
+|               | gestion et la     |               |               |               |               |
+|               | maintenance des   |               |               |               |               |
+|               | bases de données  |               |               |               |               |
++---------------+-------------------+---------------+---------------+---------------+---------------+
+| Visual        | Visual Paradigm,  | 1             | Licence       | 1 126 746     | 1 126 746     |
+| Paradigm      | pour la           |               |               |               |               |
+|               | conception        |               |               |               |               |
++---------------+-------------------+---------------+---------------+---------------+---------------+
+| Licences      | Système           | 8             | Licence       | 3 900 000     | 31 200 000    |
+| Windows       | d'exploitation    |               |               |               |               |
+| Server        | pour Windows      |               |               |               |               |
+|               | serveur Data      |               |               |               |               |
+|               | center            |               |               |               |               |
++---------------+-------------------+---------------+---------------+---------------+---------------+
+| Licence       | Chaîne CI/CD avec | 30            | Licence       | 25 000        | 750 000       |
+| GitLab EE     | gestion des       |               | utilisateur   |               |               |
+|               | pipelines         |               |               |               |               |
++---------------+-------------------+---------------+---------------+---------------+---------------+
+|               | Sous total        |               |               |               | 55 675 696    |
++---------------+-------------------+---------------+---------------+---------------+---------------+
+| Acquisition de matériel (serveurs, stockage, équipements réseau, onduleurs...)                    |
++---------------+-------------------+---------------+---------------+---------------+---------------+
+| Serveurs      | Hôtes pour        | 8             | Serveur rack  | 7 300 000     | 58 400 000    |
+| physiques     | Kubernetes,       |               |               |               |               |
+|               | OpenStack, BDD    |               |               |               |               |
++---------------+-------------------+---------------+---------------+---------------+---------------+
+| Stockage      | Stockage haute    | 4             | SAN/NAS       | 4 685 387     | 18 741 548    |
+| SAN/NAS       | dispo (bases et   |               |               |               |               |
+|               | fichiers) Storage |               |               |               |               |
+|               | HPE 3PAR          |               |               |               |               |
+|               | StoreServ 8440    |               |               |               |               |
+|               | Storage           |               |               |               |               |
+|               | 817.S-2116        |               |               |               |               |
++---------------+-------------------+---------------+---------------+---------------+---------------+
+| Disques       | Disques de 2.5    | 64            | Disque        | 225 540       | 14 434 560    |
+|               | 4To + caddy       |               |               |               |               |
++---------------+-------------------+---------------+---------------+---------------+---------------+
+| Switchs       | switchS aruba HPE | 6             | Switch        | 2 315 528     | 13 893 168    |
+|               | Aruba Networking  |               |               |               |               |
+|               | CX 6100 -- 48     |               |               |               |               |
+|               | ports, 740 W PoE, |               |               |               |               |
+|               | référence R9Y04A  |               |               |               |               |
++---------------+-------------------+---------------+---------------+---------------+---------------+
+| Onduleur      | 30 KVA            | 1             | Onduleur      | 14 000 000    | 14 000 000    |
++---------------+-------------------+---------------+---------------+---------------+---------------+
+| Sous total    |                   |               |               |               | 119 469 276   |
++---------------+-------------------+---------------+---------------+---------------+---------------+
+| Mise en place de l'environnement d'hébergement interne (baie, virtualisation...)                  |
++---------------+-------------------+---------------+---------------+---------------+---------------+
+| Baie Réseau   | HPE 48U           | 1             | BAIE RESEAU   | 5 000 000     | 5 000 000     |
+|               | 800mmx1200mm G2   |               |               |               |               |
+|               | Enterprise Shock  |               |               |               |               |
+|               | Rack? Chemin de   |               |               |               |               |
+|               | cable...          |               |               |               |               |
++---------------+-------------------+---------------+---------------+---------------+---------------+
+| Macbook       | macbook pro pour  | 10            |               | 2 623 828     | 26 238 280    |
+|               | le developpement  |               |               |               |               |
++---------------+-------------------+---------------+---------------+---------------+---------------+
+| LICENCE       | Fondation VMware  | 4             | Fondation     | 1780000       | 7 120 000     |
+| VSPHERE       | vSphere           |               | VMware        |               |               |
+|               |                   |               | vSphere       |               |               |
++---------------+-------------------+---------------+---------------+---------------+---------------+
+|               | Sous total        |               |               |               | 38 358 280    |
++---------------+-------------------+---------------+---------------+---------------+---------------+
+| Communication, sensibilisation, accompagnement au changement                                      |
++---------------+-------------------+---------------+---------------+---------------+---------------+
+| Sous total    |                   |               |               |               | 10 000 000    |
++---------------+-------------------+---------------+---------------+---------------+---------------+
+| Support utilisateur post-déploiement, maintenance corrective                                      |
++---------------+-------------------+---------------+---------------+---------------+---------------+
+| Sous total    |                   |               |               |               | 20 000 000    |
++---------------+-------------------+---------------+---------------+---------------+---------------+
+| Imprévus et compléments matériels ou licences                                                     |
++---------------+-------------------+---------------+---------------+---------------+---------------+
+| Sous total    |                   |               |               |               | 70 000 000    |
++---------------+-------------------+---------------+---------------+---------------+---------------+
+| Total         |                   |               |               |               | 367 217 844   |
++---------------+-------------------+---------------+---------------+---------------+---------------+
+
+: Tableau 13 : Budget technique
+
+**Notes importantes :**
+
+Les montants sont indiqués en Francs CFA (FCFA)
+
+Période de validité des prix : 90 jours
+
+Les coûts de maintenance annuelle ne sont pas inclus dans ce budget
+
+Durée d\'amortissement préconisée : 5 ans pour le matériel, 3 ans pour
+les licences
+
+Des économies potentielles sont possibles via des négociations de volume
+avec les fournisseurs
+
+**Répartition budgétaire par catégorie :**
+
+Formation : 53,714,592 FCFA (14.6%)
+
+Logiciels : 55,675,696 FCFA (15.2%)
+
+Matériel : 119,469,276 FCFA (32.5%)
+
+Hébergement : 38,358,280 FCFA (10.4%)
+
+Communication : 10,000,000 FCFA (2.7%)
+
+Support : 20,000,000 FCFA (5.4%)
+
+Imprévus : 70,000,000 FCFA (19.1%)
+
+# 10. Gouvernance du projet
+
+## 10.2 Gouvernance et organisation
+
+La gouvernance du projet repose sur des instances de pilotage et de
+suivi clairement définies, des processus décisionnels formalisés et un
+dispositif de reporting régulier. Ces mécanismes garantissent une
+coordination efficace entre les parties prenantes et une maîtrise des
+risques tout au long du projet.
+
+  ---------------------------------------------------------------------------
+  Instance       Fréquence          Rôles et Responsabilités
+  -------------- ------------------ -----------------------------------------
+  Comité de      **Mensuel**        **Validation des orientations
+  Pilotage                          stratégiques, budgets et arbitrages**
+  (COPIL)                           
+
+  Equipe Projet  **Hebdomadaire**   **Décisions architecture, sécurité et
+                                    choix techniques ; Suivi opérationnel et
+                                    résolution des blocages**
+  ---------------------------------------------------------------------------
+
+  : Tableau 14 : Instances de Pilotage et de Suivi
+
+**Processus de Décision :**
+
+- Hiérarchie claire des décisions et mécanismes d\'escalade ;
+
+- Processus formalisé de gestion des changements ;
+
+- Matrice de responsabilités RACI pour toutes les activités.
+
+**Suivi et Reporting :**
+
+- Tableaux de bord hebdomadaires avec indicateurs clés ;
+
+- Revues d\'avancement trimestrielles avec les parties prenantes ;
+
+- Audit qualité mensuel des livrables.
+
+## 10.4 Management des Risques et Qualité
+
+Gestion des Risques :
+
+- Identification et évaluation continue des risques ;
+
+- Plans d\'atténuation et de contingence pour les risques critiques ;
+
+- Revue trimestrielle du registre des risques.
+
+**Assurance Qualité :**
+
+- Normes et standards techniques définis ;
+
+- Contrôles qualité automatisés dans le pipeline CI/CD ;
+
+- Revues de code et pratiques de pair programming.
+
+## 10.5 Matrice RACI
+
+La matrice RACI ci-dessous définit la répartition des rôles et
+responsabilités pour chaque activité ou livrable clé du projet.
+
+Elle permet d'assurer une gouvernance claire, d'éviter les zones grises
+et de garantir que chaque tâche a un responsable identifié.
+
+  -------------------------------------------------------------------------------------------------------------------------
+  Activité / Livrable          MOA   PM/CP   Architecte   Tech   Dev   QA   DevOps   SecOps   Ops/Exploitation   DBA/Data
+                                                          Lead                                                   
+  ---------------------------- ----- ------- ------------ ------ ----- ---- -------- -------- ------------------ ----------
+  Architecture                 C     A       R            C      I     I    C        C        I                  C
+
+  Conventions API/Events       C     A       R            R      C     C    I        C        I                  I
+
+  OpenAPI & contrats events    I     A       C            R      R     C    I        I        I                  I
+
+  Dev microservices            I     A       C            R      R     C    I        I        I                  I
+
+  Tests                        I     A       C            C      R     R    I        I        I                  I
+  (unit/contrat/intégr./E2E)                                                                                     
+
+  Sécurité (PKI, durcissement, I     A       C            C      I     C    I        R        I                  I
+  pentest)                                                                                                       
+
+  CI/CD & IaC                  I     A       C            C      I     C    R        C        I                  I
+
+  Observabilité                I     A       C            C      I     C    R        C        R                  I
+  (logs/metrics/traces)                                                                                          
+
+  Plan de migration & cutover  C     A       R            C      I     C    C        C        R                  C
+
+  Exploitation & runbooks      I     A       C            C      I     I    C        C        R                  I
+  -------------------------------------------------------------------------------------------------------------------------
+
+  : Tableau 15 : Matrice RACI
+
+Légende : **R** Responsable (fait), **A** Approbateur, **C** Consulté,
+**I** Informé.
+
+## 10.6 Reporting, Transparence et Communication
+
+Le projet sera piloté avec une transparence continue et des mécanismes
+de communication proactifs. L'objectif est que chaque partie prenante
+dispose, au bon moment, d'une vision fidèle de l'avancement, des risques
+et des décisions à prendre. Le dispositif s'appuie sur trois leviers
+complémentaires : tableaux de bord de pilotage, reporting périodique, et
+centralisation de la connaissance projet.
+
+### 10.6.1. Tableaux de bord de pilotage (quasi temps réel)
+
+Des **tableaux de bord projet** seront mis en place pour offrir une
+visibilité immédiate et partagée. Ils seront alimentés par les outils de
+gestion du projet (ex. Jira/Confluence) et actualisés automatiquement.
+
+- **Vision d'ensemble** : avancement global vs jalons, reste à faire
+  (RAF), livrables prévus vs livrés ;
+
+- **Exécution agile** : burndown/burnup par sprint, vélocité réalisée vs
+  prévue, lead time / cycle time, taux de respect des engagements ;
+
+- **Qualité & risques** : incidents/défauts ouverts et clôturés, risques
+  par criticité, plan d'atténuation et propriétaires ;
+
+- **Ressources & charges** : capacité vs charge, suivi des temps (si
+  applicable) ;
+
+- **Budget & délais** : consommation budgétaire, projection à fin (EAC),
+  écarts principaux ; indicateurs SPI/CPI (optionnels selon
+  gouvernance).
+
+Ces tableaux de bord deviendront la **source de vérité opérationnelle**
+pour la direction de projet et le COPIL.
+
+### 10.6.2. Reporting périodique
+
+Le reporting structuré consolidera l'information pour soutenir les
+décisions à chaque niveau de gouvernance.
+
+- **Hebdomadaire -- Weekly Status Report (WSR)**\
+  Synthèse courte et lisible : réalisations clés, points bloquants,
+  risques émergents, décisions prises/en attente, **plan d'action
+  semaine suivante**, indicateurs d'exécution (vélocité, burndown,
+  respect des engagements).
+
+- **Mensuel -- Rapport COPIL**\
+  Vue stratégique : **état budgétaire**, avancement vs planning,
+  **évolutions de scope/priorités**, dépendances et arbitrages requis,
+  **risques majeurs** et mesures d'atténuation, décisions à valider.
+
+- **Rituels agiles (cadence)**\
+  Sprint Planning/Review, rétrospectives et points quotidiens resteront
+  les moments privilégiés pour affiner le plan, lever les blocages et
+  ajuster les priorités.
+
+Chaque livraison de reporting précisera les écarts, leurs causes,
+l'impact et les actions correctives engagées.
+
+### 10.6.3. Centralisation de la connaissance (traçabilité et pérennité)
+
+La connaissance projet sera consolidée pour garantir la continuité et la
+traçabilité des décisions.
+
+- **Confluence** : espace projet unique (charte, WBS, roadmap, journal
+  des décisions, comptes rendus, change log, plan qualité,
+  spécifications de haut niveau liées au périmètre projet) ;
+
+- **Jira** : backlog projet (epics/features/stories), planification des
+  sprints & releases, gestion des dépendances, suivi des charges/temps,
+  métriques d'équipe et historique des transitions.
+
+Des **règles de nommage**, de versionning et de droits d'accès par rôle
+seront appliquées afin d'assurer la cohérence et l'auditabilité.
+
+### 10.6.4. Exigences de mise en œuvre du dispositif
+
+- **Fraîcheur des données** : synchronisation automatique quotidienne
+  (au minimum) depuis l'outil de suivi ; mise à jour manuelle possible
+  lors d'événements critiques.
+
+- **Accessibilité** : accès en lecture pour l'ensemble des parties
+  prenantes, avec restrictions d'édition selon les rôles ; transparence
+  par défaut.
+
+- **Traçabilité** : historisation des rapports, horodatage, archivage
+  des versions et des décisions.
+
+- **Mesures de réussite (exemples)** : taux de livraison à l'échéance,
+  stabilité du scope, réduction du risque résiduel, satisfaction des
+  parties prenantes.
+
+# 11. Références normatives et documentation API
+
+L'architecture du SEG s'appuie sur un ensemble de normes, standards
+techniques et conventions internes permettant de garantir la sécurité,
+la conformité réglementaire, la qualité logicielle et l'interopérabilité
+des composants.
+
+## 11.1. Normes et Référentiels Techniques
+
+  ---------------------------------------------------------------------------------
+  Domaine         Norme/Référentiel   Version     Application     Application
+                                                  prévue          concrète dans le
+                                                                  SEG
+  --------------- ------------------- ----------- --------------- -----------------
+  Sécurité        ISO/IEC 27001       2022        Système de      Mise en place
+  Informatique                                    Management de   d'un SMSI pour la
+                                                  la Sécurité     gouvernance et
+                                                  (SMSI)          les audits de
+                                                                  sécurité
+
+  Sécurité        OWASP ASVS          4.0.3       Vérification de Niveau 2 appliqué
+  Applicative                                     la sécurité     aux API et
+                                                  applicative     frontaux
+                                                                  critiques exposés
+
+  Protection des  RGPD (Règlement UE  2016/679    Conformité des  PIA, registre de
+  Données         2016/679)                       traitements de  traitement,
+                                                  données         droits
+                                                                  utilisateurs
+                                                                  (rectification,
+                                                                  suppression)
+
+  Accessibilité   RGAA                4.1         Accessibilité   Niveau AA pour
+                                                  numérique des   toutes les
+                                                  interfaces      interfaces
+                                                                  publiques
+
+  Qualité         ISO/IEC 25010       2011        Modèle de       Priorité sur
+  Logicielle                                      qualité         sécurité,
+                                                  logicielle      maintenabilité,
+                                                                  fiabilité
+
+  Gestion de      ISO 21502           2020        Management de   Complété par
+  Projet                                          projet          Scrum/Kanban et
+                                                                  pratiques DevOps
+  ---------------------------------------------------------------------------------
+
+  : Tableau 16 : Normes et Référentiels Techniques
+
+## 11.2. Spécifications des APIs
+
+  ------------------------------------------------------------------------------
+  Type               Spécification   Version   Description      Application
+                                               technique        concrète dans le
+                                                                SEG
+  ------------------ --------------- --------- ---------------- ----------------
+  API REST           OpenAPI         3.0.3     Description      Documentation
+                     Specification             formelle des     Swagger générée
+                                               endpoints REST   pour chaque API
+                                                                exposée
+
+  API Asynchrone     AsyncAPI        2.6.0     Documentation    Définition des
+                     Specification             des événements   schémas de
+                                               Kafka/Rabbitmq   messages et
+                                                                topics
+
+  Schémas de Données JSON Schema     2020-12   Validation des   Utilisé dans les
+                                               structures de    tests
+                                               données          automatisés et
+                                                                la validation
+                                                                côté serveur
+
+  Format d'Erreurs   RFC 7807        \-        Détails          Adoption
+                                               d'erreurs HTTP   homogène dans
+                                               normalisés       toutes les API
+                                                                REST
+
+  Authentification   RFC 6749 (OAuth \-        Framework        Utilisé en
+                     2.0)                      d'autorisation   complément de
+                                                                PKBOX mTLS pour
+                                                                sécuriser les
+                                                                accès
+
+  API Banking        Berlin Group    1.3       Standard         Appliqué
+                     NextGenPSD2               bancaire pour    uniquement aux
+                                               interfaces       microservices de
+                                               paiement         paiement
+  ------------------------------------------------------------------------------
+
+  : Tableau 17 : Spécifications des APIs
+
+## 11.3. Conventions et Standards Internes
+
+**Conventions de Développement**
+
+- **Nommage** : conventions RESTful (RFC 3986), ex.
+  /api/v1/importateurs/{id}/declarations ;
+
+- **Versioning** : Semantic Versioning (SemVer 2.0.0) ; changements
+  majeurs = nouvelle version principale ;
+
+- **Pagination** : RFC 8288 (Web Linking), obligatoire dès que les
+  listes dépassent 50 éléments ;
+
+- **Idempotence** : RFC 7231, obligatoire pour les endpoints sensibles
+  (paiement, soumission de déclarations) ;
+
+- **Tracing** : W3C Trace Context Recommendation, intégré avec
+  OpenTelemetry pour traçabilité distribuée.
+
+**Documentation Technique**
+
+- **Architecture** : UML 2.5 (diagrammes de classes, séquences,
+  déploiement) ;
+
+- **Processus métier** : BPMN 2.0 pour les workflows critiques
+  (soumission, validation, paiement) ;
+
+- **Données** : MERISE pour la modélisation conceptuelle et complément
+  UML pour la logique.
+
+**Références Sécurité**
+
+- **NIST Cybersecurity Framework 2.0** : utilisé comme cadre
+  d'évaluation de maturité (Identify, Protect, Detect, Respond,
+
+> **Directeur Général**
+>
+> **Eugène Rufin BOUYA**
