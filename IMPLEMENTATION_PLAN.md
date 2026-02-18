@@ -51,23 +51,42 @@ Transformer le microservice de notification d'une architecture REST inversée ve
 ### Epic 2 : Système de Notification Complet
 **Objectif** : Implémenter l'envoi réel de notifications
 
-#### Story 2.1 : Service d'Envoi d'Emails
+#### Story 2.1 : Service d'Envoi d'Emails et SMS
 - **Task 2.1.1** : Créer `services/email_service.py` avec SMTP
-- **Task 2.1.2** : Implémenter les templates d'emails HTML/texte
-- **Task 2.1.3** : Ajouter la configuration SMTP sécurisée
-- **Task 2.1.4** : Créer les templates pour chaque type d'événement
+- **Task 2.1.2** : Créer `services/sms_service.py` avec SMS Gateway
+- **Task 2.1.3** : Implémenter les templates d'emails HTML/texte
+- **Task 2.1.4** : Implémenter les templates SMS (160 caractères max)
+- **Task 2.1.5** : Ajouter la configuration SMTP sécurisée
+- **Task 2.1.6** : Ajouter la configuration SMS Gateway
+- **Task 2.1.7** : Créer les templates pour chaque type d'événement CDC
+- **Task 2.1.8** : Implémenter le choix du canal (SMS vs Email) selon criticité
 
-#### Story 2.2 : Logique de Traitement des Événements
+#### Story 2.2 : Logique de Traitement des Événements CDC
 - **Task 2.2.1** : Créer `services/notification_service.py`
 - **Task 2.2.2** : Implémenter le mapping événement → template message
 - **Task 2.2.3** : Ajouter la personnalisation des messages avec payload
 - **Task 2.2.4** : Créer le workflow complet de traitement
+- **Task 2.2.5** : Implémenter les types de notifications CDC (F26.1, F26.2, F30.1, F30.2, F31)
+- **Task 2.2.6** : Ajouter la logique de ciblage des notifications
+- **Task 2.2.7** : Implémenter les notifications à la demande (F26.2)
+- **Task 2.2.8** : Créer les notifications d'assistance (F30.1/F30.2)
 
-#### Story 2.3 : Historique des Notifications
+#### Story 2.3 : Historique et Journalisation des Notifications
 - **Task 2.3.1** : Créer le modèle `Notification` SQLAlchemy
 - **Task 2.3.2** : Ajouter la table `notifications` dans `seed.sql`
 - **Task 2.3.3** : Implémenter le logging des notifications envoyées
 - **Task 2.3.4** : Créer `repositories/notification_repository.py`
+- **Task 2.3.5** : Journaliser toutes les tentatives d'envoi (exigence CDC)
+- **Task 2.3.6** : Implémenter le suivi des erreurs d'envoi
+- **Task 2.3.7** : Ajouter les métriques de taux de livraison
+
+#### Story 2.4 : Intégrations avec Microservices SEG
+- **Task 2.4.1** : Créer les événements pour DI/DE (déclarations)
+- **Task 2.4.2** : Créer les événements pour Transport (TI/TE)
+- **Task 2.4.3** : Créer les événements pour Assurance (AFI)
+- **Task 2.4.4** : Créer les événements pour Facturation (paiements)
+- **Task 2.4.5** : Implémenter les notifications aux signataires
+- **Task 2.4.6** : Ajouter les alertes administrateurs GUOT
 
 ---
 
@@ -83,17 +102,23 @@ Transformer le microservice de notification d'une architecture REST inversée ve
 - **Task 3.1.3** : Implémenter retry mechanism avec backoff exponentiel
 - **Task 3.1.4** : Créer `exceptions/custom_exceptions.py`
 
-#### Story 3.2 : Logging Structuré
+#### Story 3.2 : Logging Structuré et Observabilité
 - **Task 3.2.1** : Configurer Python logging avec JSON formatter
 - **Task 3.2.2** : Ajouter les logs à chaque étape du workflow
 - **Task 3.2.3** : Implémenter correlation ID tracking
 - **Task 3.2.4** : Configurer la rotation des logs
+- **Task 3.2.5** : Intégrer ELK Stack (Elasticsearch, Logstash, Kibana)
+- **Task 3.2.6** : Ajouter les logs spécifiques aux notifications CDC
+- **Task 3.2.7** : Implémenter les logs de performance d'envoi
 
-#### Story 3.3 : Health Checks et Monitoring
+#### Story 3.3 : Health Checks et Monitoring Avancé
 - **Task 3.3.1** : Créer endpoint `/health` dans FastAPI
-- **Task 3.3.2** : Ajouter checks pour RabbitMQ, PostgreSQL, SMTP
-- **Task 3.3.3** : Implémenter des métriques basiques (Prometheus)
+- **Task 3.3.2** : Ajouter checks pour RabbitMQ, PostgreSQL, SMTP, SMS Gateway
+- **Task 3.3.3** : Implémenter des métriques Prometheus (taux de livraison, erreurs)
 - **Task 3.3.4** : Ajouter `/metrics` endpoint
+- **Task 3.3.5** : Créer dashboard Grafana pour les notifications
+- **Task 3.3.6** : Ajouter les alertes sur les métriques critiques
+- **Task 3.3.7** : Implémenter le monitoring des services externes
 
 ---
 
@@ -109,17 +134,31 @@ Transformer le microservice de notification d'une architecture REST inversée ve
 - **Task 4.1.3** : Implémenter tests d'intégration avec RabbitMQ test container
 - **Task 4.1.4** : Ajouter tests de charge avec Locust
 
-#### Story 4.2 : Sécurité
+#### Story 4.2 : Sécurité et Conformité CDC
 - **Task 4.2.1** : Déplacer les secrets vers Docker secrets
 - **Task 4.2.2** : Ajouter rate limiting sur les endpoints
 - **Task 4.2.3** : Implémenter input validation avancée
 - **Task 4.2.4** : Ajouter HTTPS avec certificats auto-signés
+- **Task 4.2.5** : Implémenter OAuth2/JWT pour l'authentification
+- **Task 4.2.6** : Ajouter mTLS pour la communication inter-services
+- **Task 4.2.7** : Implémenter la validation des données personnelles (RGPD)
+- **Task 4.2.8** : Ajouter les logs de sécurité et audits
 
-#### Story 4.3 : CI/CD et Déploiement
+#### Story 4.3 : CI/CD et Déploiement Production
 - **Task 4.3.1** : Créer `.github/workflows/ci.yml`
 - **Task 4.3.2** : Ajouter Docker multi-stage build
 - **Task 4.3.3** : Créer scripts de déploiement
 - **Task 4.3.4** : Ajouter documentation API avec Swagger
+- **Task 4.3.5** : Configurer Kubernetes manifests pour déploiement
+- **Task 4.3.6** : Implémenter blue/green deployment
+- **Task 4.3.7** : Ajouter les tests de sécurité automatisés (SAST/DAST)
+
+#### Story 4.4 : Interface Administration Notifications
+- **Task 4.4.1** : Créer interface admin pour notifications manuelles (F26.2)
+- **Task 4.4.2** : Implémenter messagerie interactive (F31)
+- **Task 4.4.3** : Ajouter les templates de notification dynamiques
+- **Task 4.4.4** : Créer les rapports de livraison
+- **Task 4.4.5** : Implémenter la gestion des préférences utilisateur
 
 ---
 
@@ -144,14 +183,27 @@ notification-py/
 │   │   └── notification_repository.py
 │   ├── services/
 │   │   ├── __init__.py
-│   │   ├── email_service.py
-│   │   └── notification_service.py
+│   │   ├── email_service.py     # Service SMTP/SendGrid
+│   │   ├── sms_service.py       # Service SMS Gateway
+│   │   └── notification_service.py  # Logique métier CDC
 │   ├── exceptions/
 │   │   ├── __init__.py
 │   │   └── custom_exceptions.py
-│   └── utils/
-│       ├── __init__.py
-│       └── logging_config.py
+│   ├── utils/
+│   │   ├── __init__.py
+│   │   └── logging_config.py
+│   └── templates/           # Templates notifications CDC
+│       ├── emails/
+│       │   ├── account_created.html
+│       │   ├── payment_success.html
+│       │   ├── password_reset.html
+│       │   ├── dossier_rejet.html
+│       │   └── assistance.html
+│       └── sms/
+│           ├── account_created.txt
+│           ├── payment_success.txt
+│           ├── alert.txt
+│           └── assistance.txt
 ├── tests/
 │   ├── unit/
 │   ├── integration/
@@ -159,9 +211,13 @@ notification-py/
 ├── docker/
 │   ├── Dockerfile.prod
 │   └── docker-compose.prod.yml
-└── scripts/
-    ├── deploy.sh
-    └── seed-db.sh
+├── k8s/                   # Kubernetes manifests
+├── scripts/
+│   ├── deploy.sh
+│   └── seed-db.sh
+└── docs/
+    ├── api/
+    └── cdc-compliance.md    # Spécificités CDC
 ```
 
 ---
@@ -175,11 +231,14 @@ notification-py/
 - ✅ Logs structurés implémentés
 - ✅ Pas de secrets en dur
 - ✅ Performance acceptable (<100ms par traitement)
+- ✅ Conformité CDC vérifiée
+- ✅ Templates notifications créés
 
 ### Critères pour chaque Sprint :
 - ✅ Toutes les stories complétées
 - ✅ Tests d'intégration passants
 - ✅ Documentation utilisateur mise à jour
+- ✅ Spécificités CDC implémentées
 - ✅ Démo fonctionnelle validée
 
 ---
@@ -189,9 +248,11 @@ notification-py/
 | Risque | Probabilité | Impact | Mitigation |
 |--------|-------------|--------|------------|
 | Perte de messages RabbitMQ | Moyenne | Élevé | DLQ + Persistence + Monitoring |
-| Performance SMTP | Faible | Moyen | Queueing + Retry + Fallback provider |
-| Incohérence données | Faible | Élevé | Transactions + Tests + Validation |
+| Performance SMTP/SMS | Faible | Moyen | Queueing + Retry + Fallback provider |
+| Incohérence données CDC | Faible | Élevé | Transactions + Tests + Validation |
 | Sécurité emails | Moyenne | Élevé | TLS + Auth + Rate limiting |
+| Non-conformité CDC | Faible | Critique | Revue continue + Tests de conformité |
+| Scalabilité canaux | Moyenne | Moyen | Load balancing + Monitoring + Auto-scaling |
 
 ---
 
@@ -203,10 +264,11 @@ notification-py/
 - **Throughput** : >1000 notifications/minute
 - **Error Rate** : <1%
 
-### Métier :
-- **Delivery Rate** : >95% des emails délivrés
+### Métier (CDC) :
+- **Delivery Rate** : >95% des notifications délivrées
 - **Processing Time** : <5s de la publication à l'envoi
 - **Failed Recovery** : >90% des échecs récupérés automatiquement
+- **CDC Compliance** : 100% des exigences fonctionnelles couvertes
 
 ---
 
