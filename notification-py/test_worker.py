@@ -21,7 +21,7 @@ logger = logging.getLogger(__name__)
 
 async def test_notification_service():
     """Test notification service with sample data"""
-    print("🧪 Testing Notification Service...")
+    print(f"\nTesting Notification Service...")
     
     # Initialize database
     await init_db()
@@ -95,7 +95,7 @@ async def test_notification_service():
     # Run test cases
     results = []
     for i, test_case in enumerate(test_cases, 1):
-        print(f"\n📋 Test {i}: {test_case['name']}")
+        print(f"\nTest {i}: {test_case['name']}")
         print(f"   Event: {test_case['event']}")
         print(f"   User ID: {test_case['payload']['user_id']}")
         
@@ -106,17 +106,17 @@ async def test_notification_service():
                 "success": success,
                 "error": None
             })
-            print(f"   ✅ Result: {'SUCCESS' if success else 'FAILED'}")
+            print(f"   Result: {'SUCCESS' if success else 'FAILED'}")
         except Exception as e:
             results.append({
                 "test": test_case['name'],
                 "success": False,
                 "error": str(e)
             })
-            print(f"   ❌ Error: {str(e)}")
+            print(f"   Error: {str(e)}")
     
     # Summary
-    print(f"\n📊 Test Summary:")
+    print(f"\nTest Summary:")
     successful = sum(1 for r in results if r['success'])
     total = len(results)
     print(f"   Total: {total}")
@@ -128,7 +128,7 @@ async def test_notification_service():
 
 async def test_email_service():
     """Test email service configuration"""
-    print("\n📧 Testing Email Service Configuration...")
+    print("\nTesting Email Service Configuration...")
     
     from app.services.email_service import EmailService
     from app.config.settings import get_settings
@@ -143,15 +143,15 @@ async def test_email_service():
     print(f"   Email From: {settings.email_from}")
     
     if all([settings.smtp_host, settings.smtp_username, settings.smtp_password]):
-        print("   ✅ Email configuration complete")
+        print("   Email configuration complete")
         return True
     else:
-        print("   ⚠️  Email configuration incomplete (expected for testing)")
+        print("   Email configuration incomplete (expected for testing)")
         return False
 
 async def test_sms_service():
     """Test SMS service configuration"""
-    print("\n📱 Testing SMS Service Configuration...")
+    print("\nTesting SMS Service Configuration...")
     
     from app.services.sms_service import SMSService
     from app.config.settings import get_settings
@@ -164,28 +164,28 @@ async def test_sms_service():
     print(f"   SMS API Key: {'SET' if settings.sms_gateway_api_key else 'NOT SET'}")
     
     if settings.sms_gateway_url:
-        print("   ✅ SMS configuration complete")
+        print("   SMS configuration complete")
         return True
     else:
-        print("   ⚠️  SMS configuration incomplete (expected for testing)")
+        print("   SMS configuration incomplete (expected for testing)")
         return False
 
 async def test_database_connection():
     """Test database connection"""
-    print("\n🗄️ Testing Database Connection...")
+    print("\nTesting Database Connection...")
     
     try:
         from app.database import init_db
         await init_db()
-        print("   ✅ Database connection successful")
+        print("   Database connection successful")
         return True
     except Exception as e:
-        print(f"   ❌ Database connection failed: {str(e)}")
+        print(f"   Database connection failed: {str(e)}")
         return False
 
 async def test_rabbitmq_connection():
     """Test RabbitMQ connection"""
-    print("\n🐰 Testing RabbitMQ Connection...")
+    print("\nTesting RabbitMQ Connection...")
     
     try:
         import aio_pika
@@ -197,15 +197,15 @@ async def test_rabbitmq_connection():
             timeout=10
         )
         await connection.close()
-        print("   ✅ RabbitMQ connection successful")
+        print("   RabbitMQ connection successful")
         return True
     except Exception as e:
-        print(f"   ❌ RabbitMQ connection failed: {str(e)}")
+        print(f"   RabbitMQ connection failed: {str(e)}")
         return False
 
 async def main():
     """Main test function"""
-    print("🚀 Starting Notification Microservice Tests")
+    print("Starting Notification Microservice Tests")
     print("=" * 50)
     
     # Test configurations
@@ -225,9 +225,9 @@ async def main():
             print(f"   ❌ {test_name} test error: {str(e)}")
             config_results.append((test_name, False))
     
-    print(f"\n🔧 Configuration Test Summary:")
+    print(f"\nConfiguration Test Summary:")
     for test_name, success in config_results:
-        status = "✅ PASS" if success else "❌ FAIL"
+        status = "PASS" if success else "FAIL"
         print(f"   {test_name}: {status}")
     
     # Test notification service only if basic configs work
@@ -236,9 +236,9 @@ async def main():
         print("\n" + "=" * 50)
         await test_notification_service()
     else:
-        print("\n⚠️  Skipping notification tests due to database connection issues")
+        print("\nSkipping notification tests due to database connection issues")
     
-    print("\n🏁 Tests completed!")
+    print("\nTests completed!")
 
 if __name__ == "__main__":
     asyncio.run(main())
