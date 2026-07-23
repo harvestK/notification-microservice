@@ -1,0 +1,378 @@
+{
+  "title": "Notification Microservice",
+  "uid": "notification-ms",
+  "schemaVersion": 38,
+  "version": 3,
+  "refresh": "10s",
+  "time": { "from": "now-1h", "to": "now" },
+  "panels": [
+    {
+      "id": 1,
+      "title": "Notifications traitées (total)",
+      "description": "Nombre total de notifications traitées avec succès depuis le démarrage",
+      "type": "stat",
+      "gridPos": { "x": 0, "y": 0, "w": 6, "h": 4 },
+      "options": {
+        "reduceOptions": { "calcs": ["lastNotNull"] },
+        "colorMode": "background",
+        "graphMode": "none",
+        "textMode": "auto"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": { "mode": "fixed", "fixedColor": "green" },
+          "unit": "short",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "green", "value": null }
+            ]
+          }
+        }
+      },
+      "targets": [
+        {
+          "datasource": "Prometheus",
+          "expr": "sum(notifications_processed_total{status='success'})",
+          "legendFormat": "Succès"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "title": "Notifications en erreur (total)",
+      "description": "Nombre total de notifications ayant échoué (routées vers le DLQ)",
+      "type": "stat",
+      "gridPos": { "x": 6, "y": 0, "w": 6, "h": 4 },
+      "options": {
+        "reduceOptions": { "calcs": ["lastNotNull"] },
+        "colorMode": "background",
+        "graphMode": "none",
+        "textMode": "auto"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": { "mode": "fixed", "fixedColor": "red" },
+          "unit": "short",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "green", "value": null },
+              { "color": "red", "value": 1 }
+            ]
+          }
+        }
+      },
+      "targets": [
+        {
+          "datasource": "Prometheus",
+          "expr": "sum(notifications_processed_total{status='dlq'}) or vector(0)",
+          "legendFormat": "Erreurs"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "title": "Consumers actifs",
+      "description": "Nombre de consumers RabbitMQ en écoute (doit toujours être 3)",
+      "type": "stat",
+      "gridPos": { "x": 12, "y": 0, "w": 6, "h": 4 },
+      "options": {
+        "reduceOptions": { "calcs": ["lastNotNull"] },
+        "colorMode": "background",
+        "graphMode": "none",
+        "textMode": "auto"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": { "mode": "thresholds" },
+          "unit": "short",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "red", "value": null },
+              { "color": "orange", "value": 1 },
+              { "color": "green", "value": 3 }
+            ]
+          }
+        }
+      },
+      "targets": [
+        {
+          "datasource": "Prometheus",
+          "expr": "notification_active_consumers",
+          "legendFormat": "Consumers"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "title": "Temps de traitement moyen (ms)",
+      "description": "Temps moyen pour traiter une notification de bout en bout",
+      "type": "stat",
+      "gridPos": { "x": 18, "y": 0, "w": 6, "h": 4 },
+      "options": {
+        "reduceOptions": { "calcs": ["lastNotNull"] },
+        "colorMode": "background",
+        "graphMode": "none",
+        "textMode": "auto"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": { "mode": "thresholds" },
+          "unit": "ms",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "green", "value": null },
+              { "color": "orange", "value": 500 },
+              { "color": "red", "value": 1000 }
+            ]
+          }
+        }
+      },
+      "targets": [
+        {
+          "datasource": "Prometheus",
+          "expr": "1000 * rate(notification_processing_duration_seconds_sum[5m]) / rate(notification_processing_duration_seconds_count[5m])",
+          "legendFormat": "Temps moyen"
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "title": "Notifications par type d'événement",
+      "description": "Évolution du nombre de notifications traitées par type (account_created, payment_success, etc.)",
+      "type": "timeseries",
+      "gridPos": { "x": 0, "y": 4, "w": 14, "h": 8 },
+      "options": {
+        "legend": { "displayMode": "table", "placement": "bottom", "calcs": ["lastNotNull", "sum"] },
+        "tooltip": { "mode": "multi" }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "custom": { "lineWidth": 2, "fillOpacity": 10 }
+        }
+      },
+      "targets": [
+        {
+          "datasource": "Prometheus",
+          "expr": "notifications_processed_total{status='success'}",
+          "legendFormat": "{{event_type}}"
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "title": "Taux de succès (%)",
+      "description": "Pourcentage de notifications traitées avec succès par rapport au total",
+      "type": "gauge",
+      "gridPos": { "x": 14, "y": 4, "w": 5, "h": 8 },
+      "options": {
+        "reduceOptions": { "calcs": ["lastNotNull"] },
+        "minVizValue": 0,
+        "maxVizValue": 100,
+        "showThresholdLabels": false,
+        "showThresholdMarkers": true
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "min": 0,
+          "max": 100,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "red", "value": null },
+              { "color": "orange", "value": 80 },
+              { "color": "green", "value": 95 }
+            ]
+          }
+        }
+      },
+      "targets": [
+        {
+          "datasource": "Prometheus",
+          "expr": "100 * sum(notifications_processed_total{status='success'}) / (sum(notifications_processed_total) or vector(1))",
+          "legendFormat": "Taux de succès"
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "title": "Distribution du temps de traitement",
+      "description": "Répartition des temps de traitement — idéalement tout doit être sous 100ms",
+      "type": "bargauge",
+      "gridPos": { "x": 19, "y": 4, "w": 5, "h": 8 },
+      "options": {
+        "reduceOptions": { "calcs": ["lastNotNull"] },
+        "orientation": "horizontal",
+        "displayMode": "gradient"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "green", "value": null },
+              { "color": "orange", "value": 5 },
+              { "color": "red", "value": 20 }
+            ]
+          }
+        }
+      },
+      "targets": [
+        {
+          "datasource": "Prometheus",
+          "expr": "increase(notification_processing_duration_seconds_bucket[1h])",
+          "legendFormat": "≤ {{le}}s"
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "title": "Email — envoyés vs échoués",
+      "type": "stat",
+      "gridPos": { "x": 0, "y": 12, "w": 12, "h": 4 },
+      "options": { "reduceOptions": { "calcs": ["lastNotNull"] }, "colorMode": "background", "graphMode": "none", "orientation": "horizontal" },
+      "fieldConfig": { "defaults": { "unit": "short", "thresholds": { "mode": "absolute", "steps": [{ "color": "green", "value": null }] } } },
+      "targets": [
+        { "datasource": "Prometheus", "expr": "sum(channel_delivery_total{channel='email', status='success'}) or vector(0)", "legendFormat": "Envoyés" },
+        { "datasource": "Prometheus", "expr": "sum(channel_delivery_total{channel='email', status='failure'}) or vector(0)", "legendFormat": "Échoués" }
+      ]
+    },
+    {
+      "id": 9,
+      "title": "SMS — envoyés vs échoués",
+      "type": "stat",
+      "gridPos": { "x": 12, "y": 12, "w": 12, "h": 4 },
+      "options": { "reduceOptions": { "calcs": ["lastNotNull"] }, "colorMode": "background", "graphMode": "none", "orientation": "horizontal" },
+      "fieldConfig": { "defaults": { "unit": "short", "color": { "mode": "fixed", "fixedColor": "blue" }, "thresholds": { "mode": "absolute", "steps": [{ "color": "blue", "value": null }] } } },
+      "targets": [
+        { "datasource": "Prometheus", "expr": "sum(channel_delivery_total{channel='sms', status='success'}) or vector(0)", "legendFormat": "Envoyés" },
+        { "datasource": "Prometheus", "expr": "sum(channel_delivery_total{channel='sms', status='failure'}) or vector(0)", "legendFormat": "Échoués" }
+      ]
+    },
+    {
+      "id": 10,
+      "title": "Notifications par statut (success / retry / dlq / invalid_json)",
+      "type": "timeseries",
+      "gridPos": { "x": 0, "y": 16, "w": 18, "h": 8 },
+      "options": { "legend": { "displayMode": "table", "placement": "bottom", "calcs": ["sum"] }, "tooltip": { "mode": "multi" } },
+      "fieldConfig": {
+        "defaults": { "unit": "short", "custom": { "lineWidth": 0, "fillOpacity": 80, "stacking": { "mode": "normal", "group": "A" } } },
+        "overrides": [
+          { "matcher": { "id": "byName", "options": "success" },     "properties": [{ "id": "color", "value": { "fixedColor": "green",  "mode": "fixed" } }] },
+          { "matcher": { "id": "byName", "options": "retry" },       "properties": [{ "id": "color", "value": { "fixedColor": "orange", "mode": "fixed" } }] },
+          { "matcher": { "id": "byName", "options": "dlq" },         "properties": [{ "id": "color", "value": { "fixedColor": "red",    "mode": "fixed" } }] },
+          { "matcher": { "id": "byName", "options": "invalid_json" },"properties": [{ "id": "color", "value": { "fixedColor": "purple", "mode": "fixed" } }] }
+        ]
+      },
+      "targets": [{ "datasource": "Prometheus", "expr": "sum by (status) (rate(notifications_processed_total[5m]))", "legendFormat": "{{status}}" }]
+    },
+    {
+      "id": 11,
+      "title": "Messages en DLQ (total cumulé)",
+      "type": "stat",
+      "gridPos": { "x": 18, "y": 16, "w": 6, "h": 8 },
+      "options": { "reduceOptions": { "calcs": ["lastNotNull"] }, "colorMode": "background", "graphMode": "area" },
+      "fieldConfig": { "defaults": { "unit": "short", "thresholds": { "mode": "absolute", "steps": [{ "color": "green", "value": null }, { "color": "red", "value": 1 }] } } },
+      "targets": [{ "datasource": "Prometheus", "expr": "sum(notifications_processed_total{status='dlq'}) or vector(0)", "legendFormat": "DLQ" }]
+    },
+    {
+      "id": 12,
+      "title": "Latence P95",
+      "type": "stat",
+      "gridPos": { "x": 0, "y": 24, "w": 12, "h": 4 },
+      "options": { "reduceOptions": { "calcs": ["lastNotNull"] }, "colorMode": "background", "graphMode": "area" },
+      "fieldConfig": { "defaults": { "unit": "ms", "thresholds": { "mode": "absolute", "steps": [{ "color": "green", "value": null }, { "color": "orange", "value": 500 }, { "color": "red", "value": 1000 }] } } },
+      "targets": [{ "datasource": "Prometheus", "expr": "1000 * histogram_quantile(0.95, sum by (le) (rate(notification_processing_duration_seconds_bucket[5m]))) or vector(0)", "legendFormat": "P95" }]
+    },
+    {
+      "id": 13,
+      "title": "Latence P99",
+      "type": "stat",
+      "gridPos": { "x": 12, "y": 24, "w": 12, "h": 4 },
+      "options": { "reduceOptions": { "calcs": ["lastNotNull"] }, "colorMode": "background", "graphMode": "area" },
+      "fieldConfig": { "defaults": { "unit": "ms", "thresholds": { "mode": "absolute", "steps": [{ "color": "green", "value": null }, { "color": "orange", "value": 1000 }, { "color": "red", "value": 2500 }] } } },
+      "targets": [{ "datasource": "Prometheus", "expr": "1000 * histogram_quantile(0.99, sum by (le) (rate(notification_processing_duration_seconds_bucket[5m]))) or vector(0)", "legendFormat": "P99" }]
+    },
+    {
+      "id": 14,
+      "title": "Profondeur de queue — notifications / retry / dlq",
+      "type": "timeseries",
+      "gridPos": { "x": 0, "y": 28, "w": 14, "h": 8 },
+      "options": { "legend": { "displayMode": "table", "placement": "bottom", "calcs": ["lastNotNull", "max"] }, "tooltip": { "mode": "multi" } },
+      "fieldConfig": { "defaults": { "unit": "short", "custom": { "lineWidth": 2, "fillOpacity": 10 } } },
+      "targets": [{ "datasource": "Prometheus", "expr": "rabbitmq_queue_messages{queue=~\"notifications|notifications_retry|notifications_dlq\"}", "legendFormat": "{{queue}}" }]
+    },
+    {
+      "id": 15,
+      "title": "Profondeur DLQ (messages actuels)",
+      "type": "stat",
+      "gridPos": { "x": 14, "y": 28, "w": 10, "h": 8 },
+      "options": { "reduceOptions": { "calcs": ["lastNotNull"] }, "colorMode": "background", "graphMode": "area" },
+      "fieldConfig": { "defaults": { "unit": "short", "thresholds": { "mode": "absolute", "steps": [{ "color": "green", "value": null }, { "color": "red", "value": 1 }] } } },
+      "targets": [{ "datasource": "Prometheus", "expr": "rabbitmq_queue_messages{queue=\"notifications_dlq\"} or vector(0)", "legendFormat": "DLQ depth" }]
+    },
+
+    {
+      "id": 16,
+      "title": "── Logs en temps réel ──────────────────────────────────────────────",
+      "type": "text",
+      "gridPos": { "x": 0, "y": 36, "w": 24, "h": 1 },
+      "options": { "content": "", "mode": "markdown" }
+    },
+
+    {
+      "id": 17,
+      "title": "Erreurs récentes (worker)",
+      "description": "Logs ERROR du worker — corrélés avec les métriques ci-dessus",
+      "type": "logs",
+      "gridPos": { "x": 0, "y": 37, "w": 14, "h": 9 },
+      "options": {
+        "dedupStrategy": "none",
+        "showLabels": false,
+        "showTime": true,
+        "sortOrder": "Descending",
+        "wrapLogMessage": true
+      },
+      "targets": [
+        {
+          "datasource": "Loki",
+          "expr": "{container=\"notification-py\"} |= \"ERROR\"",
+          "legendFormat": ""
+        }
+      ]
+    },
+
+    {
+      "id": 18,
+      "title": "Volume d'erreurs / minute",
+      "description": "Taux d'erreurs dans les logs — à croiser avec le taux de succès Prometheus",
+      "type": "timeseries",
+      "gridPos": { "x": 14, "y": 37, "w": 10, "h": 9 },
+      "options": {
+        "legend": { "displayMode": "list", "placement": "bottom" },
+        "tooltip": { "mode": "single" }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "color": { "mode": "fixed", "fixedColor": "red" },
+          "custom": { "lineWidth": 2, "fillOpacity": 20 }
+        }
+      },
+      "targets": [
+        {
+          "datasource": "Loki",
+          "expr": "sum(count_over_time({container=\"notification-py\"} |= \"ERROR\" [1m]))",
+          "legendFormat": "Erreurs/min"
+        }
+      ]
+    }
+
+  ]
+}

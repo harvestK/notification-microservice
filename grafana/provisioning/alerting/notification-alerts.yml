@@ -1,0 +1,130 @@
+apiVersion: 1
+
+# ---------------------------------------------------------------------------
+# Contact point — set a real address before deploying
+# ---------------------------------------------------------------------------
+contactPoints:
+  - orgId: 1
+    name: ops-contact
+    receivers:
+      - uid: ops-email-receiver
+        type: email
+        settings:
+          addresses: "ops@guot.cg"   # REPLACE with your real address
+          singleEmail: false
+
+# ---------------------------------------------------------------------------
+# Default routing policy
+# ---------------------------------------------------------------------------
+policies:
+  - orgId: 1
+    receiver: ops-contact
+
+# ---------------------------------------------------------------------------
+# Alert rules
+# ---------------------------------------------------------------------------
+groups:
+  - orgId: 1
+    name: notification-microservice
+    folder: Notification MS
+    interval: 1m
+    rules:
+
+      # ── Alert 1: Success rate drops below 95% ──────────────────────────
+      - uid: alert-success-rate
+        title: "Taux de succès < 95%"
+        condition: C
+        data:
+          - refId: A
+            relativeTimeRange:
+              from: 600
+              to: 0
+            datasourceUid: prometheus-notify
+            model:
+              expr: >
+                100 * sum(notifications_processed_total{status="success"})
+                / (sum(notifications_processed_total) or vector(1))
+              intervalMs: 1000
+              maxDataPoints: 43200
+          - refId: C
+            relativeTimeRange:
+              from: 600
+              to: 0
+            datasourceUid: "__expr__"
+            model:
+              type: threshold
+              conditions:
+                - evaluator: { params: [95], type: lt }
+                  query: { params: [A] }
+        noDataState: NoData
+        execErrState: Error
+        for: 5m
+        annotations:
+          summary: "Taux de succès des notifications en dessous de 95%"
+        labels:
+          severity: critical
+
+      # ── Alert 2: Messages stuck in DLQ ─────────────────────────────────
+      - uid: alert-dlq-depth
+        title: "Messages en DLQ > 0"
+        condition: C
+        data:
+          - refId: A
+            relativeTimeRange:
+              from: 600
+              to: 0
+            datasourceUid: prometheus-notify
+            model:
+              expr: >
+                rabbitmq_queue_messages{queue="notifications_dlq"} or vector(0)
+              intervalMs: 1000
+              maxDataPoints: 43200
+          - refId: C
+            relativeTimeRange:
+              from: 600
+              to: 0
+            datasourceUid: "__expr__"
+            model:
+              type: threshold
+              conditions:
+                - evaluator: { params: [0], type: gt }
+                  query: { params: [A] }
+        noDataState: OK
+        execErrState: Error
+        for: 1m
+        annotations:
+          summary: "Des messages sont bloqués en DLQ"
+        labels:
+          severity: warning
+
+      # ── Alert 3: Fewer than 3 consumers running ─────────────────────────
+      - uid: alert-consumers-low
+        title: "Consumers actifs < 3"
+        condition: C
+        data:
+          - refId: A
+            relativeTimeRange:
+              from: 600
+              to: 0
+            datasourceUid: prometheus-notify
+            model:
+              expr: notification_active_consumers
+              intervalMs: 1000
+              maxDataPoints: 43200
+          - refId: C
+            relativeTimeRange:
+              from: 600
+              to: 0
+            datasourceUid: "__expr__"
+            model:
+              type: threshold
+              conditions:
+                - evaluator: { params: [3], type: lt }
+                  query: { params: [A] }
+        noDataState: NoData
+        execErrState: Error
+        for: 2m
+        annotations:
+          summary: "Moins de 3 consumers RabbitMQ actifs"
+        labels:
+          severity: critical

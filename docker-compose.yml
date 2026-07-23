@@ -1,5 +1,3 @@
-version: "3.8"
-
 services:
 
   db:
@@ -13,8 +11,15 @@ services:
       - "5432:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
+      - ./postgres/seed.sql:/docker-entrypoint-initdb.d/seed.sql
     networks:
       - notify-net
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d notifydb"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
 
   rabbitmq:
     image: rabbitmq:3-management
@@ -22,25 +27,108 @@ services:
     ports:
       - "5672:5672"
       - "15672:15672"
+      - "15692:15692"
+    volumes:
+      - ./rabbitmq/enabled_plugins:/etc/rabbitmq/enabled_plugins
     networks:
       - notify-net
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "ping"]
+      interval: 15s
+      timeout: 10s
+      retries: 5
+      start_period: 30s
 
   notification:
-    build: ./notification-py
+    build:
+      context: ./notification-py
+      dockerfile: dockerfile
+    image: harvest11/notifications:latest
     container_name: notification-py
-    environment:
-      DATABASE_URL: postgresql+psycopg2://postgres:postgres@db:5432/notifydb
-      RABBIT_URL: amqp://guest:guest@rabbitmq/
+    command: python -m app.worker
+    env_file:
+      - .env.local
     depends_on:
-      - db
-      - rabbitmq
+      db:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
     ports:
       - "8000:8000"
+    restart: unless-stopped
     networks:
       - notify-net
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+
+  prometheus:
+    image: prom/prometheus:latest
+    container_name: notify-prometheus
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml
+      - prometheus_data:/prometheus
+    networks:
+      - notify-net
+    restart: unless-stopped
+    depends_on:
+      notification:
+        condition: service_healthy
+
+  loki:
+    image: grafana/loki:latest
+    container_name: notify-loki
+    ports:
+      - "3100:3100"
+    volumes:
+      - ./loki/loki-config.yml:/etc/loki/loki-config.yml
+      - loki_data:/loki
+    command: -config.file=/etc/loki/loki-config.yml
+    networks:
+      - notify-net
+    restart: unless-stopped
+
+  promtail:
+    image: grafana/promtail:latest
+    container_name: notify-promtail
+    volumes:
+      - ./promtail/promtail-config.yml:/etc/promtail/promtail-config.yml
+      - /var/run/docker.sock:/var/run/docker.sock
+    command: -config.file=/etc/promtail/promtail-config.yml
+    networks:
+      - notify-net
+    restart: unless-stopped
+    depends_on:
+      - loki
+
+  grafana:
+    image: grafana/grafana:latest
+    container_name: notify-grafana
+    ports:
+      - "3000:3000"
+    environment:
+      GF_SECURITY_ADMIN_USER: admin
+      GF_SECURITY_ADMIN_PASSWORD: admin
+    volumes:
+      - grafana_data:/var/lib/grafana
+      - ./grafana/provisioning:/etc/grafana/provisioning
+    networks:
+      - notify-net
+    restart: unless-stopped
+    depends_on:
+      - prometheus
+      - loki
 
 volumes:
   pgdata:
+  prometheus_data:
+  grafana_data:
+  loki_data:
 
 networks:
   notify-net:
