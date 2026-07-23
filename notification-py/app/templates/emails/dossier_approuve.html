@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dossier Approuvé - Système Électronique GUOT</title>
+    <style>
+        body { font-family: Arial, sans-serif; line-height: 1.6; color: #333; max-width: 600px; margin: 0 auto; padding: 20px; }
+        .header { background: linear-gradient(135deg, #28a745, #20c997); color: white; padding: 30px; text-align: center; border-radius: 10px 10px 0 0; }
+        .content { background: #f8f9fa; padding: 30px; border-radius: 0 0 10px 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+        .success-box { background: #d4edda; color: #155724; padding: 20px; border-radius: 5px; margin: 20px 0; border-left: 4px solid #28a745; }
+        .button { display: inline-block; background: #28a745; color: white; padding: 12px 30px; text-decoration: none; border-radius: 5px; margin: 20px 0; }
+        .footer { text-align: center; margin-top: 30px; color: #666; font-size: 12px; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>✅ Dossier Approuvé</h1>
+        <p>Votre dossier a été validé avec succès</p>
+    </div>
+
+    <div class="content">
+        <p>Cher utilisateur,</p>
+
+        <div class="success-box">
+            <strong>🎉 Félicitations !</strong><br>
+            Votre dossier a été examiné et approuvé par nos services.
+        </div>
+
+        {% if dossier_reference %}
+        <p><strong>Référence du dossier :</strong> {{ dossier_reference }}</p>
+        {% endif %}
+
+        <p><strong>Que se passe-t-il maintenant ?</strong></p>
+        <ul>
+            <li>📄 Vos documents officiels sont en cours de traitement</li>
+            <li>📋 Vous pouvez suivre l'évolution de votre dossier en ligne</li>
+            <li>📧 Vous serez notifié de chaque étape importante</li>
+        </ul>
+
+        <p style="text-align: center;">
+            <a href="{{ base_url }}/dossiers" class="button">Voir mon dossier</a>
+        </p>
+
+        <p>Merci de votre confiance dans le Système Électronique GUOT.</p>
+    </div>
+
+    <div class="footer">
+        <p>Cet email a été envoyé automatiquement par le Système Électronique GUOT</p>
+        <p>Ne répondez pas à cet email. Pour toute assistance, contactez notre support technique.</p>
+        <p>© 2025 GUOT - Tous droits réservés</p>
+    </div>
+</body>
+</html>

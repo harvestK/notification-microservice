@@ -8,10 +8,10 @@ logger = logging.getLogger(__name__)
 
 class MessageRepository:
     """Repository for Message model operations"""
-    
+
     def __init__(self, db: Session):
         self.db = db
-    
+
     def get_by_code(self, code: str) -> Optional[Message]:
         """Get message by code"""
         try:
@@ -19,7 +19,7 @@ class MessageRepository:
         except SQLAlchemyError as e:
             logger.error(f"Error getting message by code {code}: {e}")
             return None
-    
+
     def get_by_id(self, message_id: int) -> Optional[Message]:
         """Get message by ID"""
         try:
@@ -27,7 +27,7 @@ class MessageRepository:
         except SQLAlchemyError as e:
             logger.error(f"Error getting message by ID {message_id}: {e}")
             return None
-    
+
     def get_all(self) -> List[Message]:
         """Get all messages"""
         try:
@@ -35,7 +35,7 @@ class MessageRepository:
         except SQLAlchemyError as e:
             logger.error(f"Error getting all messages: {e}")
             return []
-    
+
     def create(self, code: str, message_text: str) -> Optional[Message]:
         """Create a new message"""
         try:
@@ -49,7 +49,7 @@ class MessageRepository:
             logger.error(f"Error creating message: {e}")
             self.db.rollback()
             return None
-    
+
     def update(self, message_id: int, **kwargs) -> Optional[Message]:
         """Update message"""
         try:
@@ -67,7 +67,7 @@ class MessageRepository:
             logger.error(f"Error updating message {message_id}: {e}")
             self.db.rollback()
             return None
-    
+
     def delete(self, message_id: int) -> bool:
         """Delete message"""
         try:

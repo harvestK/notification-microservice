@@ -1,9 +1,34 @@
-fastapi
-uvicorn[standard]
-pydantic
-aio-pika
-SQLAlchemy
-psycopg2-binary
-python-dotenv
-jinja2
-httpx
+# ============================================================
+# Notification Microservice — pinned dependencies
+# Python 3.11+
+# ============================================================
+
+# Web framework
+fastapi==0.111.1
+uvicorn[standard]==0.30.1
+
+# Data validation
+pydantic==2.7.4
+pydantic-settings==2.3.4
+
+# Async RabbitMQ client
+aio-pika==9.4.2
+
+# Database ORM + driver
+SQLAlchemy==2.0.31
+psycopg2-binary==2.9.9
+
+# Environment / config
+python-dotenv==1.0.1
+
+# Templating
+jinja2==3.1.4
+
+# Async HTTP (SMS gateway)
+httpx==0.27.0
+
+# Async SMTP (email delivery)
+aiosmtplib==3.0.1
+
+# Monitoring / metrics
+prometheus-client==0.20.0

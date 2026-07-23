@@ -1,380 +1,304 @@
+"""
+NotificationService — business orchestration layer.
+
+Responsibilities:
+  - Idempotency check (via EventRepository).
+  - Create a notification record in the DB.
+  - Determine delivery channel and priority (from domain/events routing table).
+  - Delegate sending to the appropriate channel (EmailChannel / SMSChannel).
+  - Update notification status in the DB.
+  - Expose send_manual_notification() for the F26.2 CDC requirement.
+
+Decoupled from:
+  - Transport (RabbitMQ, HTTP) — handled by consumers / api layers.
+  - SMTP / SMS gateway internals — handled by channels layer.
+  - SQLAlchemy session management — injected via set_repositories().
+"""
 import logging
-from typing import Dict, Any, Optional
-from enum import Enum
+import uuid
 import time
+from typing import Dict, Any, Optional
 
 from ..config.settings import get_settings
-from ..models.notification import Notification, NotificationStatus
+from ..domain.notification import NotificationStatus, NotificationChannel, NotificationPriority
+from ..domain.events import get_event_routing, get_template_code
+from ..models.notification import Notification
 from ..repositories.notification_repository import NotificationRepository
 from ..repositories.message_repository import MessageRepository
-from .email_service import EmailService
-from .sms_service import SMSService
+from ..repositories.event_repository import EventRepository
+from ..channels.email_channel import EmailChannel
+from ..channels.sms_channel import SMSChannel
 from ..utils.logging_config import NotificationLogger, DeliveryLogger, PerformanceLogger
+from ..metrics import channel_delivery_total
 
 logger = logging.getLogger(__name__)
 
-class NotificationChannel(Enum):
-    """Notification channels"""
-    EMAIL = "email"
-    SMS = "sms"
-    BOTH = "both"
-
-class NotificationPriority(Enum):
-    """Notification priority levels"""
-    LOW = "low"
-    MEDIUM = "medium"
-    HIGH = "high"
-    CRITICAL = "critical"
 
 class NotificationService:
-    """Main notification service implementing CDC business logic"""
-    
-    def __init__(self):
-        self.settings = get_settings()
-        self.notification_repo = None
-        self.message_repo = None
-        self.email_service = EmailService()
-        self.sms_service = SMSService()
-        
-        # Initialize CDC loggers
+    """Main orchestrator for the notification delivery pipeline."""
+
+    def __init__(self) -> None:
+        self.settings  = get_settings()
+
+        # Repositories (injected via set_repositories)
+        self.notification_repo: Optional[NotificationRepository] = None
+        self.message_repo:      Optional[MessageRepository]      = None
+        self.event_repo:        Optional[EventRepository]        = None
+
+        # Delivery channels
+        self.email_channel = EmailChannel()
+        self.sms_channel   = SMSChannel()
+
+        # CDC-compliance loggers
         self.notification_logger = NotificationLogger()
-        self.delivery_logger = DeliveryLogger()
-        self.performance_logger = PerformanceLogger()
-        
-    def set_repositories(self, notification_repo: NotificationRepository, message_repo: MessageRepository):
-        """Inject repositories"""
+        self.delivery_logger     = DeliveryLogger()
+        self.performance_logger  = PerformanceLogger()
+
+    def set_repositories(
+        self,
+        notification_repo: NotificationRepository,
+        message_repo:      MessageRepository,
+        event_repo:        Optional[EventRepository] = None,
+    ) -> None:
+        """Inject all repositories and wire them into the delivery channels."""
         self.notification_repo = notification_repo
-        self.message_repo = message_repo
-        self.email_service.set_message_repository(message_repo)
-        self.sms_service.set_message_repository(message_repo)
-    
+        self.message_repo      = message_repo
+        self.event_repo        = event_repo
+        self.email_channel.set_message_repository(message_repo)
+        self.sms_channel.set_message_repository(message_repo)
+
+    # ------------------------------------------------------------------ #
+    #  Primary entry point (called by NotificationConsumer)               #
+    # ------------------------------------------------------------------ #
+
     async def process_notification(self, message_data: Dict[str, Any]) -> bool:
         """
-        Process notification message from RabbitMQ
-        
-        Args:
-            message_data: Message from RabbitMQ with event and payload
-            
-        Returns:
-            bool: True if processed successfully
+        Process a notification message from RabbitMQ.
+
+        Idempotency flow:
+            1. Extract event_id (or generate UUID surrogate).
+            2. check_event_processed() — return True (skip) if already handled.
+            3. Create DB record, route, send.
+            4. On success mark_event_processed() so redeliveries are no-ops.
         """
-        start_time = time.time()
-        
+        start = time.time()
         try:
-            event = message_data.get("event")
+            event   = message_data.get("event")
             payload = message_data.get("payload")
             user_id = payload.get("user_id") if payload else None
-            
+            phone   = payload.get("phone")   if payload else None
+
             if not event or not payload:
-                logger.error(f"Invalid message format: {message_data}")
+                logger.error("Invalid message (missing event or payload): %s", message_data)
                 return False
-            
-            # Create notification record
-            notification = await self._create_notification_record(event, payload)
-            if not notification:
-                logger.error(f"Failed to create notification record for event: {event}")
-                return False
-            
-            # Log processing start (CDC requirement)
-            self.notification_logger.log_processing_start(event, user_id, notification.id)
-            
-            # Determine channel and priority based on event type
-            channel, priority = self._determine_channel_and_priority(event)
-            
-            # Send notification
-            success = await self._send_notification(
-                notification=notification,
-                channel=channel,
-                priority=priority
-            )
-            
-            # Update notification status and log result
-            if success:
-                await self.notification_repo.update_status(
-                    notification.id, 
-                    NotificationStatus.SENT
-                )
-                self.notification_logger.log_processing_success(event, user_id, notification.id, channel.value)
+
+            # ── Idempotency guard ──────────────────────────────────────
+            event_id: str = message_data.get("event_id") or ""
+            if not event_id:
+                event_id = str(uuid.uuid4())
+                logger.warning("Missing event_id — surrogate generated: %s", event_id)
+
+            if self.event_repo:
+                if self.event_repo.check_event_processed(event_id):
+                    logger.info(
+                        "IDEMPOTENT: event_id=%s (event=%s) already processed — skipping",
+                        event_id, event,
+                    )
+                    return True
+                payload_hash = EventRepository.compute_payload_hash(payload)
             else:
-                await self.notification_repo.update_status(
-                    notification.id,
-                    NotificationStatus.FAILED,
-                    "Failed to send notification"
+                payload_hash = ""
+            # ──────────────────────────────────────────────────────────
+
+            # Create DB record
+            notification = self._create_record(event, payload, phone=phone)
+            if not notification:
+                logger.error("Failed to create notification record for event=%s", event)
+                return False
+
+            self.notification_logger.log_processing_start(event, user_id, notification.id)
+
+            # Routing: event → (channel, priority) from domain table
+            channel, priority = get_event_routing(event)
+
+            # Send via channel(s)
+            success = await self._send(notification, channel, priority, phone=phone)
+
+            # Persist outcome
+            if success:
+                self.notification_repo.update_status(notification.id, NotificationStatus.SENT)
+                self.notification_logger.log_processing_success(
+                    event, user_id, notification.id, channel.value
                 )
-                self.notification_logger.log_processing_failure(event, user_id, notification.id, "Send failed")
-            
-            # Log performance metrics
-            processing_time = time.time() - start_time
-            self.performance_logger.log_processing_time(event, processing_time, notification.id)
-            
-            return success
-            
-        except Exception as e:
-            logger.error(f"Error processing notification: {str(e)}")
-            return False
-    
-    def _determine_channel_and_priority(self, event: str) -> tuple:
-        """Determine notification channel and priority based on event type"""
-        
-        # CDC Event mappings
-        event_mappings = {
-            # F26.1 - Notifications automatiques et ciblées
-            'ACCOUNT_CREATED': (NotificationChannel.EMAIL, NotificationPriority.MEDIUM),
-            'PAYMENT_SUCCESS': (NotificationChannel.BOTH, NotificationPriority.HIGH),
-            'PASSWORD_RESET': (NotificationChannel.BOTH, NotificationPriority.HIGH),
-            'DOSSIER_APPROUVE': (NotificationChannel.EMAIL, NotificationPriority.MEDIUM),
-            
-            # F26.2 - Notifications à la demande
-            'MANUAL_NOTIFICATION': (NotificationChannel.EMAIL, NotificationPriority.LOW),
-            
-            # F30.1/F30.2 - Notifications assistance
-            'ASSISTANCE_REQUEST': (NotificationChannel.EMAIL, NotificationPriority.MEDIUM),
-            'ASSISTANCE_RESPONSE': (NotificationChannel.EMAIL, NotificationPriority.MEDIUM),
-            
-            # F31 - Communications interactives
-            'INTERACTIVE_MESSAGE': (NotificationChannel.EMAIL, NotificationPriority.MEDIUM),
-            
-            # Critical events
-            'DOSSIER_REJETE': (NotificationChannel.BOTH, NotificationPriority.CRITICAL),
-            'SYSTEM_ALERT': (NotificationChannel.BOTH, NotificationPriority.CRITICAL),
-            'SECURITY_INCIDENT': (NotificationChannel.BOTH, NotificationPriority.CRITICAL),
-            'PAYMENT_FAILED': (NotificationChannel.EMAIL, NotificationPriority.HIGH),
-            'ACCOUNT_SUSPENDED': (NotificationChannel.EMAIL, NotificationPriority.HIGH),
-            
-            # Transport events
-            'TRANSPORT_CREATED': (NotificationChannel.EMAIL, NotificationPriority.MEDIUM),
-            'TRANSPORT_UPDATED': (NotificationChannel.EMAIL, NotificationPriority.MEDIUM),
-            'TRANSPORT_VALIDATED': (NotificationChannel.EMAIL, NotificationPriority.MEDIUM),
-            
-            # Assurance events
-            'ASSURANCE_CREATED': (NotificationChannel.EMAIL, NotificationPriority.MEDIUM),
-            'ASSURANCE_APPROVED': (NotificationChannel.EMAIL, NotificationPriority.MEDIUM),
-            'ASSURANCE_EXPIRED': (NotificationChannel.EMAIL, NotificationPriority.HIGH),
-            
-            # Facturation events
-            'INVOICE_CREATED': (NotificationChannel.EMAIL, NotificationPriority.MEDIUM),
-            'REFUND_PROCESSED': (NotificationChannel.EMAIL, NotificationPriority.MEDIUM),
-            
-            # Signatory notifications (high priority)
-            'SIGNATORY_ACTION_REQUIRED': (NotificationChannel.BOTH, NotificationPriority.HIGH),
-            
-            # Account management
-            'ACCOUNT_REACTIVATED': (NotificationChannel.EMAIL, NotificationPriority.MEDIUM),
-        }
-        
-        return event_mappings.get(event, (NotificationChannel.EMAIL, NotificationPriority.MEDIUM))
-    
-    async def _create_notification_record(self, event: str, payload: Dict[str, Any]) -> Optional[Notification]:
-        """Create notification record in database"""
-        try:
-            user_id = payload.get("user_id")
-            email = payload.get("email")
-            phone = payload.get("phone")
-            
-            if not user_id:
-                logger.error("Missing user_id in payload")
-                return None
-            
-            # Get message template
-            message_code = self._get_message_code_for_event(event)
-            message_template = self.message_repo.get_by_code(message_code) if self.message_repo else None
-            message_content = message_template.message_text if message_template else f"Notification for {event}"
-            
-            # Create notification
-            notification = await self.notification_repo.create(
-                user_id=user_id,
-                email=email or "",
-                event_type=event,
-                message_code=message_code,
-                message_content=message_content
+                if self.event_repo:
+                    self.event_repo.mark_event_processed(event_id, event, payload_hash)
+            else:
+                self.notification_repo.update_status(
+                    notification.id, NotificationStatus.FAILED, "Failed to send notification"
+                )
+                self.notification_logger.log_processing_failure(
+                    event, user_id, notification.id, "Send failed"
+                )
+
+            self.performance_logger.log_processing_time(
+                event, time.time() - start, notification.id
             )
-            
-            return notification
-            
-        except Exception as e:
-            logger.error(f"Failed to create notification record: {str(e)}")
-            return None
-    
-    def _get_message_code_for_event(self, event: str) -> str:
-        """Map CDC events to message template codes"""
-        event_to_code = {
-            'ACCOUNT_CREATED': 'ACCOUNT_CREATED',
-            'PAYMENT_SUCCESS': 'PAYMENT_SUCCESS',
-            'PASSWORD_RESET': 'PASSWORD_RESET',
-            'DOSSIER_REJETE': 'DOSSIER_REJETE',
-            'DOSSIER_APPROUVE': 'DOSSIER_APPROUVE',
-            'ASSISTANCE_REQUEST': 'ASSISTANCE_REQUEST',
-            'ASSISTANCE_RESPONSE': 'ASSISTANCE_RESPONSE',
-            'INTERACTIVE_MESSAGE': 'INTERACTIVE_MESSAGE',
-            'SYSTEM_ALERT': 'SYSTEM_ALERT',
-            'SECURITY_INCIDENT': 'SECURITY_INCIDENT',
-            'ALERT_DOSSIER': 'ALERT_DOSSIER',
-            'ACCOUNT_CREATED_SMS': 'ACCOUNT_CREATED_SMS',
-            'PAYMENT_SUCCESS_SMS': 'PAYMENT_SUCCESS_SMS',
-            'PASSWORD_RESET_SMS': 'PASSWORD_RESET_SMS',
-            'ASSISTANCE_SMS': 'ASSISTANCE_SMS',
-            'TRANSPORT_CREATED': 'TRANSPORT_CREATED',
-            'TRANSPORT_UPDATED': 'TRANSPORT_UPDATED',
-            'TRANSPORT_VALIDATED': 'TRANSPORT_VALIDATED',
-            'ASSURANCE_CREATED': 'ASSURANCE_CREATED',
-            'ASSURANCE_APPROVED': 'ASSURANCE_APPROVED',
-            'ASSURANCE_EXPIRED': 'ASSURANCE_EXPIRED',
-            'INVOICE_CREATED': 'INVOICE_CREATED',
-            'PAYMENT_FAILED': 'PAYMENT_FAILED',
-            'REFUND_PROCESSED': 'REFUND_PROCESSED',
-            'ACCOUNT_SUSPENDED': 'ACCOUNT_SUSPENDED',
-            'ACCOUNT_REACTIVATED': 'ACCOUNT_REACTIVATED',
-            'SIGNATORY_ACTION_REQUIRED': 'SIGNATORY_ACTION_REQUIRED'
-        }
-        return event_to_code.get(event, 'ACCOUNT_CREATED')
-    
-    async def _send_notification(
-        self, 
-        notification: Notification, 
-        channel: NotificationChannel, 
-        priority: NotificationPriority
-    ) -> bool:
-        """Send notification via appropriate channel"""
-        try:
-            # Prepare template variables
-            template_vars = {
-                'user_id': notification.user_id,
-                'notification_id': notification.id,
-                'event_type': notification.event_type
-            }
-            
-            success = True
-            
-            if channel in [NotificationChannel.EMAIL, NotificationChannel.BOTH]:
-                # Send email
-                try:
-                    email_success = await self.email_service.send_notification_email(
-                        to_email=notification.email,
-                        user_id=notification.user_id,
-                        event_type=notification.event_type,
-                        template_vars=template_vars
-                    )
-                    self.delivery_logger.log_email_send(
-                        notification.email,
-                        notification.event_type,
-                        notification.id,
-                        email_success
-                    )
-                    success = success and email_success
-                except Exception as e:
-                    self.delivery_logger.log_email_send(
-                        notification.email,
-                        notification.event_type,
-                        notification.id,
-                        False,
-                        str(e)
-                    )
-                    success = False
-            
-            if channel in [NotificationChannel.SMS, NotificationChannel.BOTH]:
-                # Send SMS if phone number is available
-                phone = await self._get_user_phone(notification.user_id)
-                if phone:
-                    try:
-                        sms_success = await self.sms_service.send_notification_sms(
-                            to_phone=phone,
-                            user_id=notification.user_id,
-                            event_type=notification.event_type,
-                            template_vars=template_vars
-                        )
-                        self.delivery_logger.log_sms_send(
-                            phone,
-                            notification.event_type,
-                            notification.id,
-                            sms_success
-                        )
-                        success = success and sms_success
-                    except Exception as e:
-                        self.delivery_logger.log_sms_send(
-                            phone,
-                            notification.event_type,
-                            notification.id,
-                            False,
-                            str(e)
-                        )
-                        success = False
-                else:
-                    logger.info(f"No phone number for user {notification.user_id}, skipping SMS")
-            
             return success
-            
-        except Exception as e:
-            logger.error(f"Failed to send notification {notification.id}: {str(e)}")
+
+        except Exception as exc:
+            logger.error("Error processing notification: %s", exc)
             return False
-    
-    async def _get_user_phone(self, user_id: int) -> Optional[str]:
-        """Get user phone number (placeholder implementation)"""
-        # In a real implementation, this would query the user service
-        # or have a user phone number in the notification payload
-        # For now, return None to skip SMS
-        return None
-    
+
+    # ------------------------------------------------------------------ #
+    #  F26.2 — Manual notification                                        #
+    # ------------------------------------------------------------------ #
+
     async def send_manual_notification(
         self,
-        user_id: int,
-        email: str,
-        message: str,
-        phone: Optional[str] = None,
-        event_type: str = "MANUAL_NOTIFICATION"
+        user_id:    int,
+        email:      str,
+        message:    str,
+        phone:      Optional[str] = None,
+        event_type: str = "MANUAL_NOTIFICATION",
     ) -> bool:
-        """
-        Send manual notification (F26.2)
-        
-        Args:
-            user_id: User ID
-            email: User email
-            phone: User phone (optional)
-            message: Custom message
-            event_type: Event type
-            
-        Returns:
-            bool: True if sent successfully
-        """
+        """Send an on-demand notification (CDC requirement F26.2)."""
         try:
-            # Create notification record
-            notification = await self.notification_repo.create(
+            notification = self.notification_repo.create(
                 user_id=user_id,
                 email=email,
                 event_type=event_type,
                 message_code="MANUAL_NOTIFICATION",
-                message_content=message
+                message_content=message,
             )
-            
-            # Send via email
-            email_success = await self.email_service.send_email(
+
+            email_ok = await self.email_channel.send(
                 to_email=email,
                 subject="Notification GUOT",
-                text_content=message
+                text_content=message,
             )
-            
-            # Send via SMS if phone provided
-            sms_success = True
+
+            sms_ok = True
             if phone:
-                sms_success = await self.sms_service.send_sms(
-                    to_phone=phone,
-                    message=message
-                )
-            
-            # Update status
-            if email_success and sms_success:
-                await self.notification_repo.update_status(
-                    notification.id,
-                    NotificationStatus.SENT
-                )
+                sms_ok = await self.sms_channel.send(to_phone=phone, message=message)
+
+            if email_ok and sms_ok:
+                self.notification_repo.update_status(notification.id, NotificationStatus.SENT)
             else:
-                await self.notification_repo.update_status(
-                    notification.id,
-                    NotificationStatus.FAILED,
-                    "Failed to send manual notification"
+                self.notification_repo.update_status(
+                    notification.id, NotificationStatus.FAILED,
+                    "Failed to send manual notification",
                 )
-            
-            return email_success and sms_success
-            
-        except Exception as e:
-            logger.error(f"Failed to send manual notification: {str(e)}")
+
+            return email_ok and sms_ok
+
+        except Exception as exc:
+            logger.error("Failed to send manual notification: %s", exc)
             return False
+
+    # ------------------------------------------------------------------ #
+    #  Private helpers                                                     #
+    # ------------------------------------------------------------------ #
+
+    def _create_record(self, event: str, payload: Dict[str, Any], phone: Optional[str] = None) -> Optional[Notification]:
+        """Persist a PENDING notification record and return it."""
+        try:
+            user_id = payload.get("user_id")
+            email   = payload.get("email")
+            if not user_id:
+                logger.error("Missing user_id in payload")
+                return None
+
+            template_code = get_template_code(event)
+            tpl = self.message_repo.get_by_code(template_code) if self.message_repo else None
+            content = tpl.message_text if tpl else f"Notification for {event}"
+
+            return self.notification_repo.create(
+                user_id=user_id,
+                email=email or "",
+                event_type=event,
+                message_code=template_code,
+                message_content=content,
+                phone=phone,
+            )
+        except Exception as exc:
+            logger.error("Failed to create notification record: %s", exc)
+            return None
+
+    async def _send(
+        self,
+        notification: Notification,
+        channel:      NotificationChannel,
+        priority:     NotificationPriority,
+        phone:        Optional[str] = None,
+    ) -> bool:
+        """Dispatch to the appropriate delivery channel(s)."""
+        try:
+            template_vars = {
+                "user_id":         notification.user_id,
+                "notification_id": notification.id,
+                "event_type":      notification.event_type,
+                "base_url":        self.settings.base_url,
+                "support_phone":   self.settings.support_phone,
+            }
+            success = True
+
+            if channel in (NotificationChannel.EMAIL, NotificationChannel.BOTH):
+                try:
+                    ok = await self.email_channel.send_for_event(
+                        to_email=notification.email,
+                        user_id=notification.user_id,
+                        event_type=notification.event_type,
+                        template_vars=template_vars,
+                    )
+                    self.delivery_logger.log_email_send(
+                        notification.email, notification.event_type, notification.id, ok
+                    )
+                    self._emit_channel_metric("email", notification.event_type, ok)
+                    success = success and ok
+                except Exception as exc:
+                    self.delivery_logger.log_email_send(
+                        notification.email, notification.event_type, notification.id,
+                        False, str(exc),
+                    )
+                    self._emit_channel_metric("email", notification.event_type, False)
+                    success = False
+
+            if channel in (NotificationChannel.SMS, NotificationChannel.BOTH):
+                if phone:
+                    try:
+                        ok = await self.sms_channel.send_for_event(
+                            to_phone=phone,
+                            user_id=notification.user_id,
+                            event_type=notification.event_type,
+                            template_vars=template_vars,
+                        )
+                        self.delivery_logger.log_sms_send(
+                            phone, notification.event_type, notification.id, ok
+                        )
+                        self._emit_channel_metric("sms", notification.event_type, ok)
+                        success = success and ok
+                    except Exception as exc:
+                        self.delivery_logger.log_sms_send(
+                            phone, notification.event_type, notification.id,
+                            False, str(exc),
+                        )
+                        self._emit_channel_metric("sms", notification.event_type, False)
+                        success = False
+                else:
+                    logger.info(
+                        "No phone in payload for user %d — SMS skipped", notification.user_id
+                    )
+
+            return success
+
+        except Exception as exc:
+            logger.error("Failed to send notification %d: %s", notification.id, exc)
+            return False
+
+    def _emit_channel_metric(self, channel: str, event_type: str, ok: bool) -> None:
+        """Increment the per-channel delivery counter for Prometheus."""
+        channel_delivery_total.labels(
+            channel=channel,
+            event_type=event_type,
+            status="success" if ok else "failure",
+        ).inc()

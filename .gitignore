@@ -4,25 +4,8 @@ __pycache__/
 
 # Environment files
 .env
-
-# Virtual environments
-venv/
-
-# Docker
-*.log
-*.pid
-docker-data/
-postgres-data/
-rabbitmq-data/
-
-# IDE
-.vscode/
-.idea/# Python
-__pycache__/
-*.pyc
-
-# Environment files
-.env
+.env.local
+.env.production
 
 # Virtual environments
 venv/

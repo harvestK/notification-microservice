@@ -3,7 +3,7 @@ Services layer for the notification microservice.
 
 This package contains all business logic services:
 - Email service for SMTP/SendGrid integration
-- SMS service for SMS Gateway integration  
+- SMS service for SMS Gateway integration
 - Notification service for CDC business logic
 - Integration service for SEG microservice integrations
 """

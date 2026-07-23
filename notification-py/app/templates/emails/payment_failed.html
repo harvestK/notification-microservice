@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Échec de Paiement - Système Électronique GUOT</title>
+    <style>
+        body { font-family: Arial, sans-serif; line-height: 1.6; color: #333; max-width: 600px; margin: 0 auto; padding: 20px; }
+        .header { background: linear-gradient(135deg, #dc3545, #c82333); color: white; padding: 30px; text-align: center; border-radius: 10px 10px 0 0; }
+        .content { background: #f8f9fa; padding: 30px; border-radius: 0 0 10px 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+        .error-box { background: #f8d7da; color: #721c24; padding: 20px; border-radius: 5px; margin: 20px 0; border-left: 4px solid #dc3545; }
+        .info-box { background: #fff3cd; color: #856404; padding: 20px; border-radius: 5px; margin: 20px 0; border-left: 4px solid #ffc107; }
+        .button { display: inline-block; background: #dc3545; color: white; padding: 12px 30px; text-decoration: none; border-radius: 5px; margin: 20px 0; }
+        .footer { text-align: center; margin-top: 30px; color: #666; font-size: 12px; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>❌ Échec de Paiement</h1>
+        <p>Votre paiement n'a pas pu être traité</p>
+    </div>
+
+    <div class="content">
+        <p>Cher utilisateur,</p>
+
+        <div class="error-box">
+            <strong>⚠️ Paiement échoué</strong><br>
+            Nous n'avons pas pu traiter votre paiement sur le Système Électronique GUOT.
+        </div>
+
+        {% if payment_reference %}
+        <p><strong>Référence de paiement :</strong> {{ payment_reference }}</p>
+        {% endif %}
+
+        {% if amount %}
+        <p><strong>Montant :</strong> {{ amount }} XAF</p>
+        {% endif %}
+
+        <div class="info-box">
+            <strong>💡 Que faire ?</strong>
+            <ul>
+                <li>Vérifiez les informations de votre moyen de paiement</li>
+                <li>Assurez-vous que votre solde est suffisant</li>
+                <li>Réessayez votre paiement depuis votre espace client</li>
+                <li>Contactez votre banque si le problème persiste</li>
+            </ul>
+        </div>
+
+        <p style="text-align: center;">
+            <a href="{{ base_url }}/payments" class="button">Réessayer le paiement</a>
+        </p>
+
+        <p>Si vous avez besoin d'aide, contactez notre support :</p>
+        <p>
+            📧 Email : support@guot.cg<br>
+            📞 Téléphone : {{ support_phone }}
+        </p>
+    </div>
+
+    <div class="footer">
+        <p>Cet email a été envoyé automatiquement par le Système Électronique GUOT</p>
+        <p>Ne répondez pas à cet email. Pour toute assistance, contactez notre support technique.</p>
+        <p>© 2025 GUOT - Tous droits réservés</p>
+    </div>
+</body>
+</html>
