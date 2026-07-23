@@ -1,57 +1,30 @@
-import logging
-from sqlalchemy import create_engine, MetaData
-from sqlalchemy.ext.declarative import declarative_base
-from sqlalchemy.orm import sessionmaker, Session
-from sqlalchemy.pool import StaticPool
-from .config.settings import get_settings
+"""
+Backward-compatibility shim.
 
-logger = logging.getLogger(__name__)
+All ORM models (app/models/*.py) import `Base` from this module via:
+    from ..database import Base
 
-# Get settings
-settings = get_settings()
+This shim re-exports everything from the canonical location so those
+imports continue to work without modifying every model file.
 
-# Database configuration
-DATABASE_URL = settings.database_url
-
-# Create engine
-engine = create_engine(
-    DATABASE_URL,
-    pool_pre_ping=True,
-    pool_recycle=300,
-    echo=settings.database_echo  # Use settings for SQL logging
+New code should import directly from app.infrastructure.database.
+"""
+from .infrastructure.database import (  # noqa: F401
+    engine,
+    SessionLocal,
+    Base,
+    get_db_session,
+    get_db,
+    init_db,
+    check_db_connection,
 )
 
-# Create session factory
-SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
-
-# Create base class for models
-Base = declarative_base()
-
-def get_db() -> Session:
-    """Get database session"""
-    db = SessionLocal()
-    try:
-        yield db
-    finally:
-        db.close()
-
-def init_db():
-    """Initialize database tables"""
-    try:
-        Base.metadata.create_all(bind=engine)
-        logger.info("Database tables created successfully")
-    except Exception as e:
-        logger.error(f"Error creating database tables: {e}")
-        raise
-
-def check_db_connection():
-    """Check database connection"""
-    try:
-        db = SessionLocal()
-        db.execute("SELECT 1")
-        db.close()
-        logger.info("Database connection successful")
-        return True
-    except Exception as e:
-        logger.error(f"Database connection failed: {e}")
-        return False
+__all__ = [
+    "engine",
+    "SessionLocal",
+    "Base",
+    "get_db_session",
+    "get_db",
+    "init_db",
+    "check_db_connection",
+]
