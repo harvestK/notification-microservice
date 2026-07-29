@@ -6,11 +6,12 @@ Notification history API.
 """
 from typing import List, Optional
 
-from fastapi import APIRouter, HTTPException, Query
+from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel
 
 from ..infrastructure.database import get_db_session
 from ..repositories.notification_repository import NotificationRepository
+from .auth import require_api_key
 
 router = APIRouter(prefix="/notifications", tags=["history"])
 
@@ -57,7 +58,7 @@ def _serialize(n) -> NotificationOut:
 # Routes
 # ---------------------------------------------------------------------------
 
-@router.get("", response_model=List[NotificationOut])
+@router.get("", response_model=List[NotificationOut], dependencies=[Depends(require_api_key)])
 def list_notifications(
     user_id:    Optional[int] = Query(default=None, description="Filtrer par utilisateur"),
     status:     Optional[str] = Query(default=None, description="pending | sent | failed"),
@@ -88,7 +89,7 @@ def list_notifications(
         db.close()
 
 
-@router.get("/{notification_id}", response_model=NotificationOut)
+@router.get("/{notification_id}", response_model=NotificationOut, dependencies=[Depends(require_api_key)])
 def get_notification(notification_id: int):
     """Récupérer le détail d'une notification par son ID."""
     db = get_db_session()

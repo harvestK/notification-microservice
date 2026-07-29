@@ -16,6 +16,9 @@ class Settings(BaseSettings):
     admin_user: str = "admin"
     admin_password: Optional[str] = None
 
+    # API Key (protects /notifications endpoints)
+    api_key: Optional[str] = None
+
     # Database
     database_url: str = "postgresql+psycopg2://postgres:postgres@localhost:5432/notifydb"
     database_echo: bool = False
