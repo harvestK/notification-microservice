@@ -9,6 +9,7 @@ from unittest.mock import MagicMock, patch
 from fastapi.testclient import TestClient
 
 from app.main import app
+from app.api.auth import require_api_key
 from app.domain.notification import NotificationStatus
 
 
@@ -36,7 +37,10 @@ def make_db_notification(**kwargs):
 
 @pytest.fixture
 def client():
-    return TestClient(app)
+    """TestClient with API key auth bypassed (tests business logic, not auth)."""
+    app.dependency_overrides[require_api_key] = lambda: None
+    yield TestClient(app)
+    app.dependency_overrides.clear()
 
 
 @pytest.fixture
@@ -135,3 +139,47 @@ class TestGetNotification:
         resp = client.get("/notifications/1")
         assert resp.json()["error_message"] == "SMTP timeout"
         assert resp.json()["status"] == "failed"
+
+
+class TestApiKeyAuth:
+    """Verify that /notifications enforces API key authentication."""
+
+    def test_returns_503_when_api_key_not_configured(self):
+        """No API_KEY env var → 503 (auth disabled by default)."""
+        raw_client = TestClient(app)
+        resp = raw_client.get("/notifications")
+        assert resp.status_code == 503
+
+    def test_returns_401_when_header_missing_but_key_is_set(self, monkeypatch):
+        """API_KEY set but no header → 401."""
+        monkeypatch.setenv("API_KEY", "secret-key")
+        from app.config import settings as settings_module
+        settings_module._settings = None  # force reload
+        raw_client = TestClient(app)
+        resp = raw_client.get("/notifications")
+        assert resp.status_code == 401
+        settings_module._settings = None  # cleanup
+
+    def test_returns_403_on_wrong_key(self, monkeypatch):
+        """Wrong key value → 403."""
+        monkeypatch.setenv("API_KEY", "secret-key")
+        from app.config import settings as settings_module
+        settings_module._settings = None
+        raw_client = TestClient(app)
+        resp = raw_client.get("/notifications", headers={"X-API-Key": "wrong-key"})
+        assert resp.status_code == 403
+        settings_module._settings = None
+
+    def test_returns_200_with_correct_key(self, monkeypatch):
+        """Correct key → access granted."""
+        monkeypatch.setenv("API_KEY", "secret-key")
+        from app.config import settings as settings_module
+        settings_module._settings = None
+        with patch("app.api.notifications.get_db_session") as mock_db, \
+             patch("app.api.notifications.NotificationRepository") as MockRepo:
+            mock_db.return_value = MagicMock()
+            MockRepo.return_value.list_all.return_value = []
+            raw_client = TestClient(app)
+            resp = raw_client.get("/notifications", headers={"X-API-Key": "secret-key"})
+        assert resp.status_code == 200
+        settings_module._settings = None
