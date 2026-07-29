@@ -107,7 +107,7 @@ services:
       - loki
 
   grafana:
-    image: grafana/grafana:latest
+    image: grafana/grafana:11.3.0
     container_name: notify-grafana
     ports:
       - "3000:3000"
