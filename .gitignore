@@ -2,10 +2,13 @@
 __pycache__/
 *.pyc
 
-# Environment files
+# Environment files — NEVER commit real credentials
 .env
 .env.local
 .env.production
+.env.prod
+.env.*.local
+*.env
 
 # Virtual environments
 venv/
