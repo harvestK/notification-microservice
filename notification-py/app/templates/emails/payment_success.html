@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Paiement Confirmé - Système Électronique GUOT</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .header {
+            background: linear-gradient(135deg, #28a745, #20c997);
+            color: white;
+            padding: 30px;
+            text-align: center;
+            border-radius: 10px 10px 0 0;
+        }
+        .content {
+            background: #f8f9fa;
+            padding: 30px;
+            border-radius: 0 0 10px 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .success-box {
+            background: #d4edda;
+            color: #155724;
+            padding: 20px;
+            border-radius: 5px;
+            margin: 20px 0;
+            border-left: 4px solid #28a745;
+        }
+        .button {
+            display: inline-block;
+            background: #007bff;
+            color: white;
+            padding: 12px 30px;
+            text-decoration: none;
+            border-radius: 5px;
+            margin: 20px 0;
+        }
+        .footer {
+            text-align: center;
+            margin-top: 30px;
+            color: #666;
+            font-size: 12px;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>✅ Paiement Confirmé</h1>
+        <p>Votre paiement a été traité avec succès</p>
+    </div>
+    
+    <div class="content">
+        <p>Cher utilisateur,</p>
+        
+        <div class="success-box">
+            <strong>🎉 Bonne nouvelle !</strong><br>
+            Votre paiement a été confirmé et traité avec succès sur le Système Électronique GUOT.
+        </div>
+        
+        {% if payment_reference %}
+        <p><strong>Référence de paiement :</strong> {{ payment_reference }}</p>
+        {% endif %}
+        
+        {% if amount %}
+        <p><strong>Montant payé :</strong> {{ amount }} XAF</p>
+        {% endif %}
+        
+        {% if service_name %}
+        <p><strong>Service concerné :</strong> {{ service_name }}</p>
+        {% endif %}
+        
+        <p>Vous pouvez maintenant :</p>
+        <ul>
+            <li>📄 Télécharger votre reçu officiel</li>
+            <li>📋 Consulter le statut de vos déclarations</li>
+            <li>🚚 Suivre l'évolution de vos dossiers</li>
+        </ul>
+        
+        <p style="text-align: center;">
+            <a href="https://seg.guot.cg/payments" class="button">
+                Voir mes paiements
+            </a>
+        </p>
+        
+        <div class="success-box">
+            <strong>💡 Information :</strong> Un reçu détaillé a été généré et est disponible dans votre espace personnel.
+        </div>
+    </div>
+    
+    <div class="footer">
+        <p>Cet email a été envoyé automatiquement par le Système Électronique GUOT</p>
+        <p>Ne répondez pas à cet email. Pour toute assistance, contactez notre support technique.</p>
+        <p>© 2025 GUOT - Tous droits réservés</p>
+    </div>
+</body>
+</html>

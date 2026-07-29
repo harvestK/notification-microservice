@@ -1,38 +1,35 @@
-import asyncio
+"""
+FastAPI application entry point — thin launcher.
+
+All HTTP routes  → app/api/health.py
+All infrastructure → app/infrastructure/
+This file is intentionally minimal.
+"""
+import logging
+
 from fastapi import FastAPI
-from pydantic import BaseModel
-import json
-import aio_pika
-import os
 
-RABBIT_URL = os.getenv("RABBIT_URL", "amqp://guest:guest@rabbitmq:5672/")
+from .config.settings import get_settings
+from .api.health import router as health_router
+from .api.admin import router as admin_router
+from .api.notifications import router as notifications_router
+from .api.templates import router as templates_router
 
-app = FastAPI()
+settings = get_settings()
 
-class Payload(BaseModel):
-    user_id: int
-    email: str
+logging.basicConfig(
+    level=getattr(logging, settings.log_level),
+    format=settings.log_format,
+)
+logger = logging.getLogger(__name__)
 
-class NotifyRequest(BaseModel):
-    event: str
-    payload: Payload
+app = FastAPI(
+    title=settings.app_name,
+    version=settings.app_version,
+    debug=settings.debug,
+)
 
-@app.post("/notify")
-async def notify(request: NotifyRequest):
-    connection = await aio_pika.connect_robust(RABBIT_URL)
-    channel = await connection.channel()
-    queue = await channel.declare_queue("notifications", durable=True)
-
-    message = {
-        "event": request.event,
-        "payload": request.payload.dict()
-    }
-
-    await channel.default_exchange.publish(
-        aio_pika.Message(body=json.dumps(message).encode()),
-        routing_key="notifications"
-    )
-
-    await connection.close()
-
-    return {"status": "Message sent"}
+app.include_router(health_router)
+app.include_router(admin_router)
+app.include_router(notifications_router)
+app.include_router(templates_router)

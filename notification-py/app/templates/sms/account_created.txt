@@ -1,0 +1,1 @@
+GUOT: Bienvenue! Votre compte a ete cree avec succes. ID: {{ user_id }}. Accedez: https://seg.guot.cg

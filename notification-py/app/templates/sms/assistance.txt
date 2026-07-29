@@ -1,0 +1,1 @@
+GUOT: Demande assistance recue. Ticket: {{ ticket_number }}. Suivi: https://seg.guot.cg/assistance

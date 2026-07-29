@@ -1,0 +1,252 @@
+{
+  "title": "Logs — Notification Microservice",
+  "uid": "notification-logs",
+  "schemaVersion": 38,
+  "version": 1,
+  "refresh": "15s",
+  "time": { "from": "now-1h", "to": "now" },
+  "panels": [
+
+    {
+      "id": 1,
+      "title": "Volume de logs par niveau",
+      "description": "Nombre de lignes de log par minute, colorées par niveau (error / warn / info)",
+      "type": "timeseries",
+      "gridPos": { "x": 0, "y": 0, "w": 24, "h": 7 },
+      "options": {
+        "legend": { "displayMode": "table", "placement": "bottom", "calcs": ["sum"] },
+        "tooltip": { "mode": "multi" }
+      },
+      "fieldConfig": {
+        "defaults": { "unit": "short", "custom": { "lineWidth": 2, "fillOpacity": 15 } },
+        "overrides": [
+          { "matcher": { "id": "byName", "options": "error" },   "properties": [{ "id": "color", "value": { "fixedColor": "red",    "mode": "fixed" } }] },
+          { "matcher": { "id": "byName", "options": "warn" },    "properties": [{ "id": "color", "value": { "fixedColor": "orange", "mode": "fixed" } }] },
+          { "matcher": { "id": "byName", "options": "info" },    "properties": [{ "id": "color", "value": { "fixedColor": "green",  "mode": "fixed" } }] },
+          { "matcher": { "id": "byName", "options": "debug" },   "properties": [{ "id": "color", "value": { "fixedColor": "blue",   "mode": "fixed" } }] }
+        ]
+      },
+      "targets": [
+        {
+          "datasource": "Loki",
+          "expr": "sum by (level) (count_over_time({container=\"notification-py\"} | logfmt | __error__=\"\" [1m]))",
+          "legendFormat": "{{level}}"
+        }
+      ]
+    },
+
+    {
+      "id": 2,
+      "title": "Erreurs — notification-py",
+      "description": "Toutes les lignes contenant ERROR dans le worker Python",
+      "type": "logs",
+      "gridPos": { "x": 0, "y": 7, "w": 24, "h": 10 },
+      "options": {
+        "dedupStrategy": "none",
+        "showLabels": false,
+        "showTime": true,
+        "sortOrder": "Descending",
+        "wrapLogMessage": true
+      },
+      "targets": [
+        {
+          "datasource": "Loki",
+          "expr": "{container=\"notification-py\"} |= \"ERROR\"",
+          "legendFormat": ""
+        }
+      ]
+    },
+
+    {
+      "id": 3,
+      "title": "Logs complets — notification-py",
+      "description": "Flux complet des logs du worker (tous niveaux)",
+      "type": "logs",
+      "gridPos": { "x": 0, "y": 17, "w": 16, "h": 10 },
+      "options": {
+        "dedupStrategy": "none",
+        "showLabels": false,
+        "showTime": true,
+        "sortOrder": "Descending",
+        "wrapLogMessage": true
+      },
+      "targets": [
+        {
+          "datasource": "Loki",
+          "expr": "{container=\"notification-py\"}",
+          "legendFormat": ""
+        }
+      ]
+    },
+
+    {
+      "id": 4,
+      "title": "Logs — RabbitMQ",
+      "description": "Logs du broker RabbitMQ",
+      "type": "logs",
+      "gridPos": { "x": 16, "y": 17, "w": 8, "h": 10 },
+      "options": {
+        "dedupStrategy": "none",
+        "showLabels": false,
+        "showTime": true,
+        "sortOrder": "Descending",
+        "wrapLogMessage": true
+      },
+      "targets": [
+        {
+          "datasource": "Loki",
+          "expr": "{container=\"notify-rabbit\"}",
+          "legendFormat": ""
+        }
+      ]
+    },
+
+    {
+      "id": 5,
+      "title": "Logs — PostgreSQL",
+      "description": "Logs de la base de données",
+      "type": "logs",
+      "gridPos": { "x": 0, "y": 27, "w": 12, "h": 8 },
+      "options": {
+        "dedupStrategy": "none",
+        "showLabels": false,
+        "showTime": true,
+        "sortOrder": "Descending",
+        "wrapLogMessage": true
+      },
+      "targets": [
+        {
+          "datasource": "Loki",
+          "expr": "{container=\"notify-db\"}",
+          "legendFormat": ""
+        }
+      ]
+    },
+
+    {
+      "id": 6,
+      "title": "Compteur d'erreurs (1h)",
+      "description": "Nombre total de lignes ERROR sur la dernière heure",
+      "type": "stat",
+      "gridPos": { "x": 12, "y": 27, "w": 6, "h": 4 },
+      "options": {
+        "reduceOptions": { "calcs": ["sum"] },
+        "colorMode": "background",
+        "graphMode": "none"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "green", "value": null },
+              { "color": "orange", "value": 1 },
+              { "color": "red", "value": 10 }
+            ]
+          }
+        }
+      },
+      "targets": [
+        {
+          "datasource": "Loki",
+          "expr": "sum(count_over_time({container=\"notification-py\"} |= \"ERROR\" [1h]))",
+          "legendFormat": "Erreurs"
+        }
+      ]
+    },
+
+    {
+      "id": 7,
+      "title": "Notifications envoyées (logs)",
+      "description": "Confirmations d'envoi détectées dans les logs",
+      "type": "stat",
+      "gridPos": { "x": 18, "y": 27, "w": 6, "h": 4 },
+      "options": {
+        "reduceOptions": { "calcs": ["sum"] },
+        "colorMode": "background",
+        "graphMode": "none"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "color": { "mode": "fixed", "fixedColor": "green" },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [{ "color": "green", "value": null }]
+          }
+        }
+      },
+      "targets": [
+        {
+          "datasource": "Loki",
+          "expr": "sum(count_over_time({container=\"notification-py\"} |= \"sent\" [1h]))",
+          "legendFormat": "Envois"
+        }
+      ]
+    },
+
+    {
+      "id": 8,
+      "title": "Warnings (1h)",
+      "description": "Nombre de warnings sur la dernière heure",
+      "type": "stat",
+      "gridPos": { "x": 12, "y": 31, "w": 6, "h": 4 },
+      "options": {
+        "reduceOptions": { "calcs": ["sum"] },
+        "colorMode": "background",
+        "graphMode": "none"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "green", "value": null },
+              { "color": "orange", "value": 1 }
+            ]
+          }
+        }
+      },
+      "targets": [
+        {
+          "datasource": "Loki",
+          "expr": "sum(count_over_time({container=\"notification-py\"} |= \"WARNING\" [1h]))",
+          "legendFormat": "Warnings"
+        }
+      ]
+    },
+
+    {
+      "id": 9,
+      "title": "SMS mock (logs)",
+      "description": "SMS simulés détectés dans les logs (mode mock)",
+      "type": "stat",
+      "gridPos": { "x": 18, "y": 31, "w": 6, "h": 4 },
+      "options": {
+        "reduceOptions": { "calcs": ["sum"] },
+        "colorMode": "background",
+        "graphMode": "none"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "color": { "mode": "fixed", "fixedColor": "blue" },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [{ "color": "blue", "value": null }]
+          }
+        }
+      },
+      "targets": [
+        {
+          "datasource": "Loki",
+          "expr": "sum(count_over_time({container=\"notification-py\"} |= \"MOCK SMS\" [1h]))",
+          "legendFormat": "SMS mock"
+        }
+      ]
+    }
+
+  ]
+}

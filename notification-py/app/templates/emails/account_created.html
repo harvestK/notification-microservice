@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bienvenue - Système Électronique GUOT</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .header {
+            background: linear-gradient(135deg, #1e3c72, #2a5298);
+            color: white;
+            padding: 30px;
+            text-align: center;
+            border-radius: 10px 10px 0 0;
+        }
+        .content {
+            background: #f8f9fa;
+            padding: 30px;
+            border-radius: 0 0 10px 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .button {
+            display: inline-block;
+            background: #28a745;
+            color: white;
+            padding: 12px 30px;
+            text-decoration: none;
+            border-radius: 5px;
+            margin: 20px 0;
+        }
+        .footer {
+            text-align: center;
+            margin-top: 30px;
+            color: #666;
+            font-size: 12px;
+        }
+        .highlight {
+            background: #fff3cd;
+            padding: 10px;
+            border-left: 4px solid #ffc107;
+            margin: 15px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>🎉 Bienvenue sur le Système Électronique GUOT</h1>
+        <p>Votre compte a été créé avec succès</p>
+    </div>
+    
+    <div class="content">
+        <p>Cher utilisateur,</p>
+        
+        <p>Nous avons le plaisir de vous informer que votre compte sur le Système Électronique GUOT a été créé avec succès.</p>
+        
+        {% if user_id %}
+        <div class="highlight">
+            <strong>Votre identifiant utilisateur :</strong> {{ user_id }}
+        </div>
+        {% endif %}
+        
+        <p>Vous pouvez maintenant accéder à toutes les fonctionnalités de la plateforme :</p>
+        
+        <ul>
+            <li>📋 Gestion de vos déclarations d'importation/exportation</li>
+            <li>🚚 Suivi de vos transports</li>
+            <li>📄 Gestion de vos certificats</li>
+            <li>💳 Paiement en ligne sécurisé</li>
+            <li>📞 Notifications en temps réel</li>
+        </ul>
+        
+        <p style="text-align: center;">
+            <a href="https://seg.guot.cg/login" class="button">
+                Accéder à votre compte
+            </a>
+        </p>
+        
+        <div class="highlight">
+            <strong>🔐 Important :</strong> Pour des raisons de sécurité, veuillez changer votre mot de passe lors de votre première connexion.
+        </div>
+    </div>
+    
+    <div class="footer">
+        <p>Cet email a été envoyé automatiquement par le Système Électronique GUOT</p>
+        <p>Ne répondez pas à cet email. Pour toute assistance, contactez notre support technique.</p>
+        <p>© 2025 GUOT - Tous droits réservés</p>
+    </div>
+</body>
+</html>

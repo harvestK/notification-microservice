@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Assistance GUOT - Votre demande a été reçue</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .header {
+            background: linear-gradient(135deg, #17a2b8, #138496);
+            color: white;
+            padding: 30px;
+            text-align: center;
+            border-radius: 10px 10px 0 0;
+        }
+        .content {
+            background: #f8f9fa;
+            padding: 30px;
+            border-radius: 0 0 10px 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .info-box {
+            background: #d1ecf1;
+            color: #0c5460;
+            padding: 20px;
+            border-radius: 5px;
+            margin: 20px 0;
+            border-left: 4px solid #17a2b8;
+        }
+        .button {
+            display: inline-block;
+            background: #17a2b8;
+            color: white;
+            padding: 12px 30px;
+            text-decoration: none;
+            border-radius: 5px;
+            margin: 20px 0;
+        }
+        .footer {
+            text-align: center;
+            margin-top: 30px;
+            color: #666;
+            font-size: 12px;
+        }
+        .ticket-box {
+            background: #fff3cd;
+            padding: 15px;
+            border-left: 4px solid #ffc107;
+            margin: 15px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>🛠️ Assistance GUOT</h1>
+        <p>Votre demande d'assistance a été reçue</p>
+    </div>
+    
+    <div class="content">
+        <p>Cher utilisateur,</p>
+        
+        <div class="info-box">
+            <strong>✅ Confirmation de réception</strong><br>
+            Nous avons bien reçu votre demande d'assistance et nous en accusons réception.
+        </div>
+        
+        {% if ticket_number %}
+        <div class="ticket-box">
+            <strong>🎫 Numéro de ticket :</strong> {{ ticket_number }}<br>
+            Conservez ce numéro pour suivre votre demande.
+        </div>
+        {% endif %}
+        
+        {% if request_date %}
+        <p><strong>Date de la demande :</strong> {{ request_date }}</p>
+        {% endif %}
+        
+        {% if request_type %}
+        <p><strong>Type de demande :</strong> {{ request_type }}</p>
+        {% endif %}
+        
+        {% if request_description %}
+        <p><strong>Description :</strong></p>
+        <div style="background: #f8f9fa; padding: 15px; border-radius: 5px; margin: 10px 0;">
+            {{ request_description }}
+        </div>
+        {% endif %}
+        
+        <p><strong>Que se passe-t-il maintenant ?</strong></p>
+        <ul>
+            <li>👤 Votre demande est assignée à un agent spécialisé</li>
+            <li>⏰ Délai de réponse moyen : 24-48 heures ouvrées</li>
+            <li>📧 Vous recevrez une réponse par email</li>
+            <li>📋 Vous pouvez suivre l'évolution de votre ticket en ligne</li>
+        </ul>
+        
+        <p style="text-align: center;">
+            <a href="{{ base_url }}/assistance" class="button">
+                Suivre ma demande
+            </a>
+        </p>
+        
+        <div class="info-box">
+            <strong>📞 Contact urgent ?</strong><br>
+            Si votre demande est urgente, vous pouvez contacter notre support technique :
+            <br>Téléphone : {{ support_phone }}
+            <br>Email : support@guot.cg
+        </div>
+        
+        <p>Merci de votre patience et de votre confiance.</p>
+    </div>
+    
+    <div class="footer">
+        <p>Cet email a été envoyé automatiquement par le Système Électronique GUOT</p>
+        <p>Ne répondez pas à cet email. Pour toute assistance, contactez notre support technique.</p>
+        <p>© 2025 GUOT - Tous droits réservés</p>
+    </div>
+</body>
+</html>
