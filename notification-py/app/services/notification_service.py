@@ -210,7 +210,20 @@ class NotificationService:
 
             template_code = get_template_code(event)
             tpl = self.message_repo.get_by_code(template_code) if self.message_repo else None
-            content = tpl.message_text if tpl else f"Notification for {event}"
+            raw = tpl.message_text if tpl else f"Notification for {event}"
+            try:
+                from jinja2 import Template
+                vars_ = {
+                    "user_id": user_id,
+                    "email": email or "",
+                    "event_type": event,
+                    "base_url": self.settings.base_url,
+                    "support_phone": self.settings.support_phone,
+                }
+                vars_.update(payload)   # payload wins for any duplicate key
+                content = Template(raw).render(**vars_)
+            except Exception:
+                content = raw
 
             return self.notification_repo.create(
                 user_id=user_id,
